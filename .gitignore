@@ -1,0 +1,48 @@
+# Unity-generated data and builds
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+.utmp/
+*.log
+
+# Local IDE files and generated solutions
+/.vscode/
+/.vs/
+/.idea/
+/.gradle/
+/*.csproj
+/*.unityproj
+/*.sln
+/*.slnx
+*.suo
+*.user
+*.userprefs
+*.DotSettings.user
+
+# Generated artifacts and their Unity metadata
+# Asset .meta files carry GUIDs and import settings and belong in Git.
+*.pidb
+*.pidb.meta
+*.pdb
+*.pdb.meta
+*.mdb
+*.mdb.meta
+*.unitypackage
+*.unitypackage.meta
+/[Aa]ssets/**/*.blend1
+/[Aa]ssets/**/*.blend1.meta
+/[Aa]ssets/Plugins/Editor/JetBrains*
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/*_BurstDebugInformation_DoNotShip/
+mono_crash.*
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
