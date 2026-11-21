@@ -1,0 +1,104 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class RoomTransitions : MonoBehaviour
+{
+    [Serializable]
+    public class Room
+    {
+        public string name;
+        [Tooltip("An empty Transform at the camera's desired WORLD position.")]
+        public Transform cameraPosition;
+    }
+
+    [SerializeField] private Camera viewCamera;
+    [SerializeField] private Room[] rooms;
+    [SerializeField] private int startingRoom;
+    [SerializeField] private bool wrapRooms = true;
+    [SerializeField] private InputActionReference previousRoom;
+    [SerializeField] private InputActionReference nextRoom;
+
+    private InputAction previousAction;
+    private InputAction nextAction;
+    private bool initialized;
+    public int CurrentRoom { get; private set; }
+
+    private void Awake()
+    {
+        if (viewCamera == null) viewCamera = Camera.main;
+        if (viewCamera == null || rooms == null || rooms.Length == 0)
+        {
+            Debug.LogError("needs a camera and a room.", this);
+            enabled = false;
+            return;
+        }
+        foreach (Room room in rooms)
+        {
+            if (room == null || room.cameraPosition == null)
+            {
+                Debug.LogError("every room needs a camera position.", this);
+                enabled = false;
+                return;
+            }
+        }
+        CurrentRoom = Mathf.Clamp(startingRoom, 0, rooms.Length - 1);
+        viewCamera.transform.position = rooms[CurrentRoom].cameraPosition.position;
+        initialized = true;
+    }
+
+    private void OnEnable()
+    {
+        // This component owns these two dedicated actions. Do not also manage
+        // them with PlayerInput or share them with another action owner.
+        previousAction = previousRoom != null ? previousRoom.action : null;
+        nextAction = nextRoom != null ? nextRoom.action : null;
+        if (previousAction != null)
+        {
+            previousAction.performed += OnPrevious;
+            previousAction.Enable();
+        }
+        if (nextAction != null)
+        {
+            nextAction.performed += OnNext;
+            nextAction.Enable();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (previousAction != null)
+        {
+            previousAction.performed -= OnPrevious;
+            previousAction.Disable();
+        }
+        if (nextAction != null)
+        {
+            nextAction.performed -= OnNext;
+            nextAction.Disable();
+        }
+    }
+
+    private void OnPrevious(InputAction.CallbackContext context) => PreviousRoom();
+    private void OnNext(InputAction.CallbackContext context) => NextRoom();
+    public void PreviousRoom() => SwitchRoom(CurrentRoom - 1);
+    public void NextRoom() => SwitchRoom(CurrentRoom + 1);
+
+    // Public so edge-hover tabs or room buttons can use the same transition.
+    public void SwitchRoom(int index)
+    {
+        if (!initialized || !isActiveAndEnabled) return;
+        if (wrapRooms) index = (index % rooms.Length + rooms.Length) % rooms.Length;
+        else if (index < 0 || index >= rooms.Length) return;
+        if (index == CurrentRoom) return;
+
+        Vector3 destination = rooms[index].cameraPosition.position;
+        Vector3 delta = destination - viewCamera.transform.position;
+        viewCamera.transform.position = destination;
+        CurrentRoom = index;
+
+        DragAndDropEvents held = DragAndDropEvents.ActiveDrag;
+        if (held != null) held.OnRoomChanged(delta, viewCamera);
+        Physics.SyncTransforms();
+    }
+}
