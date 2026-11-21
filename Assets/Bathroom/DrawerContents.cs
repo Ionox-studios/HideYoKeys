@@ -1,6 +1,9 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 public class DrawerContents : MonoBehaviour
 {
@@ -11,8 +14,18 @@ public class DrawerContents : MonoBehaviour
 
     [SerializeField] private LayerMask itemLayers = ~0;
 
-    // Objects should be placed in their OPEN positions in the editor.
+    [SerializeField, HideInInspector] private List<StoredItem> startingContents =
+        new List<StoredItem>();
+
     private bool isOpen = true;
+    private bool hasAppliedInitialState;
+
+    [System.Serializable]
+    private struct StoredItem
+    {
+        public DragAndDropEvents drag;
+        public Vector3 openLocalPosition;
+    }
 
     private class CapturedItem
     {
@@ -32,6 +45,9 @@ public class DrawerContents : MonoBehaviour
 
     public void Apply(bool open)
     {
+        bool useStartingContents = !hasAppliedInitialState && startingContents.Count > 0;
+        hasAppliedInitialState = true;
+
         // Prevent repeated events from moving objects twice.
         if (open == isOpen)
             return;
@@ -42,16 +58,17 @@ public class DrawerContents : MonoBehaviour
         }
         else
         {
-            CaptureContents();
+            CaptureContents(useStartingContents ? startingContents : FindOpenContents());
             ShiftContents();
         }
 
         isOpen = open;
     }
 
-    private void CaptureContents()
+    private IEnumerable<StoredItem> FindOpenContents()
     {
-        contents.Clear();
+        if (openInteriorZone == null)
+            yield break;
 
         // Make sure the query sees recently dragged objects.
         Physics.SyncTransforms();
@@ -73,22 +90,27 @@ public class DrawerContents : MonoBehaviour
             scale
         );
 
-        Collider[] hits = Physics.OverlapBox(
-            center,
-            halfExtents,
-            zoneTransform.rotation,
-            itemLayers,
-            QueryTriggerInteraction.Collide
-        );
+        PhysicsScene physicsScene = gameObject.scene.GetPhysicsScene();
+        Collider[] hits = new Collider[16];
+        int hitCount = physicsScene.OverlapBox(
+            center, halfExtents, hits, zoneTransform.rotation, itemLayers,
+            QueryTriggerInteraction.Collide);
+        while (hitCount == hits.Length)
+        {
+            hits = new Collider[hits.Length * 2];
+            hitCount = physicsScene.OverlapBox(
+                center, halfExtents, hits, zoneTransform.rotation, itemLayers,
+                QueryTriggerInteraction.Collide);
+        }
 
         // An object might have multiple colliders.
         HashSet<DragAndDropEvents> found =
             new HashSet<DragAndDropEvents>();
 
-        foreach (Collider hit in hits)
+        for (int i = 0; i < hitCount; i++)
         {
             DragAndDropEvents drag =
-                hit.GetComponentInParent<DragAndDropEvents>();
+                hits[i].GetComponentInParent<DragAndDropEvents>();
 
             if (drag == null || !found.Add(drag))
                 continue;
@@ -97,15 +119,33 @@ public class DrawerContents : MonoBehaviour
             if (transform.IsChildOf(drag.transform))
                 continue;
 
-            // Require the object's pivot to be inside the zone.
-            if (!PivotIsInside(drag.transform.position))
+            Vector3 openWorldPosition = drag.transform.position;
+            if (!PivotIsInside(openWorldPosition))
                 continue;
+
+            yield return new StoredItem
+            {
+                drag = drag,
+                openLocalPosition = transform.InverseTransformPoint(openWorldPosition)
+            };
+        }
+    }
+
+    private void CaptureContents(IEnumerable<StoredItem> items)
+    {
+        contents.Clear();
+
+        foreach (StoredItem item in items)
+        {
+            DragAndDropEvents drag = item.drag;
+            if (drag == null)
+                continue;
+
             Rigidbody rb = drag.GetComponentInChildren<Rigidbody>();
             contents.Add(new CapturedItem
             {
                 drag = drag,
-                openLocalPosition =
-                    transform.InverseTransformPoint(drag.transform.position),
+                openLocalPosition = item.openLocalPosition,
                 wasDraggable = drag.enabled,
 
                 rb = rb,
@@ -115,6 +155,46 @@ public class DrawerContents : MonoBehaviour
             });
         }
     }
+
+#if UNITY_EDITOR
+    public int StartingItemCount => startingContents.Count;
+
+    public void SetOpenInEditor(bool open, string undoName)
+    {
+        Undo.RecordObject(this, undoName);
+
+        if (!open)
+        {
+            startingContents.Clear();
+            foreach (StoredItem item in FindOpenContents())
+            {
+                // Scene references must belong to the same scene or prefab stage to be saved.
+                if (item.drag.gameObject.scene == gameObject.scene)
+                    startingContents.Add(item);
+            }
+        }
+
+        foreach (StoredItem item in startingContents)
+        {
+            if (item.drag == null)
+                continue;
+
+            Transform itemTransform = item.drag.transform;
+            Undo.RecordObject(itemTransform, undoName);
+            Vector3 localPosition = item.openLocalPosition;
+            if (!open)
+                localPosition += closingOffset;
+
+            itemTransform.position = transform.TransformPoint(localPosition);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(itemTransform);
+        }
+
+        if (open)
+            startingContents.Clear();
+
+        PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+    }
+#endif
 
     private bool PivotIsInside(Vector3 worldPosition)
     {

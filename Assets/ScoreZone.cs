@@ -1,0 +1,49 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+[RequireComponent(typeof(BoxCollider))]
+public class ScoreZone : MonoBehaviour
+{
+    public enum ZoneType
+    {
+        Room,
+        Drawer,
+        Bonus
+    }
+
+    public ZoneType zoneType;
+    public int bonusPoints = 25;
+
+    public static readonly List<ScoreZone> ActiveZones =
+        new List<ScoreZone>();
+
+    private BoxCollider box;
+
+    private void Awake()
+    {
+        box = GetComponent<BoxCollider>();
+    }
+
+    private void OnEnable()
+    {
+        ActiveZones.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        ActiveZones.Remove(this);
+    }
+
+    public bool Contains(Vector3 worldPosition)
+    {
+        Vector3 localPosition =
+            transform.InverseTransformPoint(worldPosition);
+
+        Vector3 offset = localPosition - box.center;
+        Vector3 halfSize = box.size * 0.5f;
+
+        return Mathf.Abs(offset.x) <= halfSize.x
+            && Mathf.Abs(offset.y) <= halfSize.y
+            && Mathf.Abs(offset.z) <= halfSize.z;
+    }
+}

@@ -43,6 +43,12 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
         // Create the horizontal XZ plane at the object's current Y height such a hack lol
         ResetHorizontalDrag(eventData.position);
+        ItemScore score = GetComponent<ItemScore>();
+
+        if (score != null)
+        {
+            score.BeginDrag();
+        }
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -52,6 +58,12 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         if (ActiveDrag == this)
         {
             ActiveDrag = null;
+        }
+        ItemScore score = GetComponent<ItemScore>();
+
+        if (score != null)
+        {
+            score.EndDrag();
         }
     }
 
