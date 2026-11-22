@@ -16,16 +16,31 @@ public class NightClock : MonoBehaviour
 
     [Min(1f)] public float nightDurationSeconds = 60f;
 
+    [Tooltip("Optional Audio Source dedicated to the night's music.")]
+    public AudioSource nightMusic;
+
     public event Action NightEnded;
+    public bool IsPaused { get; set; }
 
     private TextMeshProUGUI clockText;
     private int startMinute;
     private int nightMinutes;
     private float elapsedSeconds;
+    private bool isRunning;
 
     private void Awake()
     {
         clockText = GetComponent<TextMeshProUGUI>();
+        if (nightMusic == null)
+        {
+            nightMusic = GetComponent<AudioSource>();
+        }
+
+        if (nightMusic != null)
+        {
+            nightMusic.playOnAwake = false;
+            nightMusic.Stop();
+        }
 
         if (!TryParseTime(startTime, out TimeSpan start)
             || !TryParseTime(endTime, out TimeSpan end))
@@ -47,14 +62,40 @@ public class NightClock : MonoBehaviour
 
     private void Update()
     {
+        if (!isRunning || IsPaused)
+        {
+            return;
+        }
+
         elapsedSeconds += Time.deltaTime;
         float progress = Mathf.Clamp01(elapsedSeconds / Mathf.Max(1f, nightDurationSeconds));
         DisplayTime(startMinute + Mathf.FloorToInt(progress * nightMinutes));
 
         if (progress >= 1f)
         {
-            enabled = false;
+            isRunning = false;
+            if (nightMusic != null)
+            {
+                nightMusic.Stop();
+            }
+
             NightEnded?.Invoke();
+        }
+    }
+
+    public void StartNight()
+    {
+        if (!isActiveAndEnabled)
+        {
+            return;
+        }
+
+        elapsedSeconds = 0f;
+        DisplayTime(startMinute);
+        isRunning = true;
+        if (nightMusic != null)
+        {
+            nightMusic.Play();
         }
     }
 

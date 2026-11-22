@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 [DefaultExecutionOrder(2)]
 [RequireComponent(typeof(CanvasGroup))]
-public class GameplayUI : MonoBehaviour
+public class GameplayUI : MonoBehaviour, IPointerClickHandler
 {
     private const string DefaultMorningMessage = "He shrugs it off.";
 
@@ -30,12 +31,12 @@ public class GameplayUI : MonoBehaviour
 
     private CanvasGroup overlay;
     private float hideAt;
+    private bool nightStarted;
     private bool showMorningResult;
 
     private void Awake()
     {
         overlay = GetComponent<CanvasGroup>();
-        overlay.blocksRaycasts = false;
         HideOverlay();
     }
 
@@ -61,6 +62,11 @@ public class GameplayUI : MonoBehaviour
         }
 
         nightClock.NightEnded += QueueMorningResult;
+
+        if (!nightStarted)
+        {
+            ShowOverlay($"{startingMessage}\n\nClick to start");
+        }
     }
 
     private void OnDisable()
@@ -73,9 +79,16 @@ public class GameplayUI : MonoBehaviour
         HideOverlay();
     }
 
-    private void Start()
+    public void OnPointerClick(PointerEventData eventData)
     {
-        ShowOverlay(startingMessage, 3f);
+        if (nightStarted || eventData.button != PointerEventData.InputButton.Left)
+        {
+            return;
+        }
+
+        nightStarted = true;
+        HideOverlay();
+        nightClock.StartNight();
     }
 
     private void LateUpdate()
@@ -115,13 +128,21 @@ public class GameplayUI : MonoBehaviour
     {
         overlayText.text = message;
         overlay.alpha = 1f;
+        overlay.blocksRaycasts = true;
+        nightClock.IsPaused = true;
         hideAt = durationSeconds > 0f ? Time.unscaledTime + durationSeconds : float.PositiveInfinity;
     }
 
     public void HideOverlay()
     {
         overlay.alpha = 0f;
+        overlay.blocksRaycasts = false;
         hideAt = float.PositiveInfinity;
+
+        if (nightClock != null)
+        {
+            nightClock.IsPaused = false;
+        }
     }
 
     private void QueueMorningResult() => showMorningResult = true;
