@@ -18,9 +18,11 @@ public class ItemMotion : MonoBehaviour
 
     public bool IsHeld { get; private set; }
 
+    public Vector3 PhysicalGrabWorldPosition => rb.position + rb.rotation * grabOffset;
+    public Vector3 RenderedGrabWorldPosition => transform.position + transform.rotation * grabOffset;
     public Vector3 GrabWorldPosition => IsHeld
     ? grabTarget
-    : rb.position + rb.rotation * grabOffset;
+    : PhysicalGrabWorldPosition;
     void Awake()
     {
         rb = GetComponent<Rigidbody>();

@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Diagnostics.Tracing;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 
 public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
@@ -10,20 +12,22 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     Camera cam;
     private bool verticalMode; 
 
-    private Rigidbody rb;
     private ItemMotion itemMotion;
+    private readonly List<Vector3> contactNormals = new();
     
     [SerializeField] private float collisionGap = 10f;
 
     public static DragAndDropEvents ActiveDrag { get; private set; }
 
     private Vector2 lastPointerPosition;
+    private GameCursor gameCursor;
+    private PointerEventData.InputButton capturedButton;
+    private int captureFrame;
 
     void Start()
     {
         itemMotion = GetComponent<ItemMotion>();
         cam = Camera.main;
-        rb = GetComponent<Rigidbody>();
     }
 
     private bool ShiftHeld()
@@ -38,11 +42,21 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
         ActiveDrag = this;
         lastPointerPosition = eventData.position;
+        contactNormals.Clear();
 
          verticalMode = ShiftHeld();
 
         // Create the horizontal XZ plane at the object's current Y height such a hack lol
         ResetHorizontalDrag(eventData.position);
+        if (eventData is ExtendedPointerEventData { device: Mouse mouse }
+            && EventSystem.current.TryGetComponent(out GameCursor cursor)
+            && cursor.Capture(mouse, lastPointerPosition))
+        {
+            gameCursor = cursor;
+            capturedButton = eventData.button;
+            captureFrame = Time.frameCount;
+        }
+
         ItemScore score = GetComponent<ItemScore>();
 
         if (score != null)
@@ -53,7 +67,19 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (gameCursor != null && eventData.button != capturedButton) return;
+        FinishDrag(true);
+    }
+
+    private void FinishDrag(bool alignMouse)
+    {
         itemMotion.EndGrab();
+
+        if (gameCursor != null)
+        {
+            gameCursor.Release(alignMouse);
+            gameCursor = null;
+        }
 
         if (ActiveDrag == this)
         {
@@ -69,25 +95,64 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     public void OnDrag(PointerEventData eventData)
     {
-        lastPointerPosition = eventData.position;
+        if (gameCursor == null) DragTo(eventData.position);
+    }
+
+    private void LateUpdate()
+    {
+        if (gameCursor == null || captureFrame == Time.frameCount) return;
+
+        Mouse mouse = gameCursor.CapturedMouse;
+        if (mouse == null || !mouse.added || Cursor.lockState != CursorLockMode.Locked)
+        {
+            FinishDrag(false);
+            return;
+        }
+
+        Vector2 delta = mouse.delta.ReadValue();
+        if (delta != Vector2.zero)
+        {
+            Vector2 position = lastPointerPosition + delta;
+            position.x = Mathf.Clamp(position.x, 0f, Screen.width - 1f);
+            position.y = Mathf.Clamp(position.y, 0f, Screen.height - 1f);
+            DragTo(position);
+        }
+
+        gameCursor.Position = cam.WorldToScreenPoint(itemMotion.RenderedGrabWorldPosition);
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && gameCursor != null) FinishDrag(false);
+    }
+
+    private void OnDisable()
+    {
+        if (ActiveDrag == this) FinishDrag(false);
+    }
+
+    private void DragTo(Vector2 pointerPosition)
+    {
+        lastPointerPosition = pointerPosition;
 
         bool shiftHeld = ShiftHeld();
 
         if (shiftHeld != verticalMode)
         {
             verticalMode = shiftHeld;
-            ResetHorizontalDrag(eventData.position);
+            ResetHorizontalDrag(pointerPosition);
             return;
         }
 
-        Ray ray = cam.ScreenPointToRay(eventData.position);
+        Ray ray = cam.ScreenPointToRay(pointerPosition);
 
         if (!dragPlane.Raycast(ray, out float distance))
         {
             return;
         }
         
-        Vector3 target = ray.GetPoint(distance) + worldOffset;
+        Vector3 pointerWorld = ray.GetPoint(distance);
+        Vector3 target = pointerWorld + worldOffset;
         Vector3 current = itemMotion.GrabWorldPosition;
 
         if (verticalMode)
@@ -99,7 +164,53 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
             target = new Vector3(target.x, current.y, target.z);
         }
 
-        itemMotion.SetGrabTarget(target);
+        SetTargetAgainstContacts(target, pointerWorld);
+    }
+
+    private void FixedUpdate()
+    {
+        contactNormals.Clear();
+    }
+
+    private void OnCollisionEnter(Collision collision) => RecordContacts(collision);
+    private void OnCollisionStay(Collision collision) => RecordContacts(collision);
+
+    private void RecordContacts(Collision collision)
+    {
+        if (ActiveDrag != this) return;
+
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            ContactPoint contact = collision.GetContact(i);
+            contactNormals.Add(contact.normal);
+            Debug.Log($"[Drag contact] {name} → {collision.collider.name}, normal {contact.normal.ToString("F3")}, point {contact.point.ToString("F3")}", this);
+        }
+
+        // Drop any blocked distance as soon as physics reports contact, before the next mouse movement.
+        Ray ray = cam.ScreenPointToRay(lastPointerPosition);
+        if (dragPlane.Raycast(ray, out float distance))
+        {
+            SetTargetAgainstContacts(itemMotion.GrabWorldPosition, ray.GetPoint(distance));
+        }
+    }
+
+    private void SetTargetAgainstContacts(Vector3 target, Vector3 pointerWorld)
+    {
+        Vector3 correction = Vector3.zero;
+        Vector3 grabPoint = itemMotion.PhysicalGrabWorldPosition;
+        foreach (Vector3 contact in contactNormals)
+        {
+            Vector3 normal = verticalMode ? Vector3.up * contact.y : Vector3.ProjectOnPlane(contact, Vector3.up);
+            normal.Normalize();
+            float towardContact = Vector3.Dot(target + correction - grabPoint, normal);
+            correction -= normal * Mathf.Min(0f, towardContact);
+        }
+
+        if (correction != Vector3.zero)
+        {
+            lastPointerPosition = cam.WorldToScreenPoint(pointerWorld + correction);
+        }
+        itemMotion.SetGrabTarget(target + correction);
     }
 
     private void ResetHorizontalDrag(Vector2 screenPosition)
@@ -132,6 +243,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         }
 
         itemMotion.TranslateWhileHeld(delta);
+        contactNormals.Clear();
         ResetHorizontalDrag(lastPointerPosition);
     }
 }

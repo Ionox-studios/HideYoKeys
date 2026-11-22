@@ -5262,7 +5262,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &792770390
 Transform:
   m_ObjectHideFlags: 0
@@ -8633,6 +8633,7 @@ MonoBehaviour:
   itemLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  startingContents: []
 --- !u!114 &1234030170
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11674,6 +11675,7 @@ GameObject:
   - component: {fileID: 1594447830}
   - component: {fileID: 1594447829}
   - component: {fileID: 1594447828}
+  - component: {fileID: 1594447831}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -11742,6 +11744,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1594447831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1594447827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e338b04678e453f813a26db661576a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameCursor
+  texture: {fileID: 2800000, guid: 0e7b0c6eb2409514c949b6e07a90a04e, type: 3}
+  hotspot: {x: 2, y: 0}
 --- !u!1 &1612596704
 GameObject:
   m_ObjectHideFlags: 0
@@ -15790,6 +15806,7 @@ MonoBehaviour:
   itemLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  startingContents: []
 --- !u!114 &2134427964
 MonoBehaviour:
   m_ObjectHideFlags: 0
