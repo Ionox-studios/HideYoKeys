@@ -16,6 +16,8 @@ public class NightClock : MonoBehaviour
 
     [Min(1f)] public float nightDurationSeconds = 60f;
 
+    public event Action NightEnded;
+
     private TextMeshProUGUI clockText;
     private int startMinute;
     private int nightMinutes;
@@ -52,6 +54,7 @@ public class NightClock : MonoBehaviour
         if (progress >= 1f)
         {
             enabled = false;
+            NightEnded?.Invoke();
         }
     }
 
