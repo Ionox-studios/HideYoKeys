@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Capture original poses after the drawers apply their initial state.
+[DefaultExecutionOrder(1)]
+public class DayReset : MonoBehaviour
+{
+    [SerializeField, Range(0f, 100f)]
+    [Tooltip("Percentage of displaced items returned between days, rounded up to a whole item.")]
+    private float returnPercentage = 50f;
+
+    [SerializeField, Min(0f)]
+    [Tooltip("Minimum distance from the original position, in Unity units, to count as displaced.")]
+    private float minimumDisplacement = 0.25f;
+
+    private struct ItemOrigin
+    {
+        public DragAndDropEvents item;
+        public Rigidbody body;
+        public Vector3 position;
+        public Quaternion rotation;
+    }
+
+    private readonly List<ItemOrigin> origins = new();
+    private readonly List<ItemOrigin> displaced = new();
+    private DrawerContents[] drawers;
+
+    private void Start()
+    {
+        drawers = FindObjectsByType<DrawerContents>();
+        foreach (DragAndDropEvents item in FindObjectsByType<DragAndDropEvents>())
+        {
+            if (item.gameObject.scene != gameObject.scene)
+                continue;
+
+            Rigidbody body = item.GetComponent<Rigidbody>();
+            origins.Add(new ItemOrigin
+            {
+                item = item,
+                body = body,
+                position = GetOpenPosition(item),
+                rotation = body != null ? body.rotation : item.transform.rotation
+            });
+        }
+    }
+
+    public void ReturnMovedItems()
+    {
+        float fraction = Mathf.Clamp(returnPercentage, 0f, 100f) / 100f;
+        if (fraction <= 0f)
+            return;
+
+        displaced.Clear();
+        float distanceSquared = minimumDisplacement * minimumDisplacement;
+        foreach (ItemOrigin origin in origins)
+        {
+            if (origin.item != null && origin.item.gameObject.activeInHierarchy
+                && (GetOpenPosition(origin.item) - origin.position).sqrMagnitude > distanceSquared)
+            {
+                displaced.Add(origin);
+            }
+        }
+
+        int returnCount = Mathf.CeilToInt(displaced.Count * fraction);
+        for (int i = 0; i < returnCount; i++)
+        {
+            // Pick without replacement so each selected item is returned once.
+            int selected = Random.Range(i, displaced.Count);
+            (displaced[i], displaced[selected]) = (displaced[selected], displaced[i]);
+            RestoreItem(displaced[i]);
+        }
+
+        if (returnCount > 0)
+            Physics.SyncTransforms();
+    }
+
+    private Vector3 GetOpenPosition(DragAndDropEvents item)
+    {
+        foreach (DrawerContents drawer in drawers)
+        {
+            if (drawer != null && drawer.TryGetStoredOpenPosition(item, out Vector3 position))
+                return position;
+        }
+
+        return item.transform.position;
+    }
+
+    private void RestoreItem(ItemOrigin origin)
+    {
+        foreach (DrawerContents drawer in drawers)
+        {
+            if (drawer != null)
+                drawer.ReleaseItem(origin.item);
+        }
+
+        if (origin.body != null)
+        {
+            if (!origin.body.isKinematic)
+            {
+                origin.body.linearVelocity = Vector3.zero;
+                origin.body.angularVelocity = Vector3.zero;
+            }
+
+            origin.body.position = origin.position;
+            origin.body.rotation = origin.rotation;
+        }
+        origin.item.transform.SetPositionAndRotation(origin.position, origin.rotation);
+
+        foreach (DrawerContents drawer in drawers)
+        {
+            if (drawer != null && drawer.gameObject.scene == origin.item.gameObject.scene
+                && drawer.TryStoreReturnedItem(origin.item, origin.position))
+                break;
+        }
+    }
+}

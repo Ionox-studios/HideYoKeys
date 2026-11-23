@@ -6,15 +6,20 @@ using UnityEngine.EventSystems;
 
 [DefaultExecutionOrder(2)]
 [RequireComponent(typeof(CanvasGroup))]
+[RequireComponent(typeof(DayReset))]
 public class GameplayUI : MonoBehaviour, IPointerClickHandler
 {
     private const string DefaultMorningMessage = "He shrugs it off.";
+
+    private enum DayPhase { Introduction, Night, Morning }
 
     [Serializable]
     private class SuspicionOutcome
     {
         [Min(0)] public int minimumScore;
         [TextArea] public string message;
+        [Tooltip("Points added to the cumulative game score when this ending is reached.")]
+        public int gameScoreChange;
     }
 
     [SerializeField] private NightClock nightClock;
@@ -22,21 +27,27 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private TMP_Text overlayText;
     [SerializeField, TextArea] private string startingMessage = "Move stuff";
 
-    [Tooltip("Shows the outcome with the highest minimum score reached on the HUD.")]
+    [Tooltip("Uses the ending with the highest minimum item score reached.")]
     [SerializeField] private List<SuspicionOutcome> suspicionThresholds = new List<SuspicionOutcome>
     {
         new SuspicionOutcome { minimumScore = 0, message = DefaultMorningMessage },
-        new SuspicionOutcome { minimumScore = 25, message = "He suspects a ghost." }
+        new SuspicionOutcome { minimumScore = 25, message = "He suspects a ghost.", gameScoreChange = 1 }
     };
 
+    public int Day { get; private set; } = 1;
+    public long GameScore { get; private set; }
+
     private CanvasGroup overlay;
+    private DayReset dayReset;
     private float hideAt;
-    private bool nightStarted;
+    private DayPhase phase;
     private bool showMorningResult;
+    private string morningMessage;
 
     private void Awake()
     {
         overlay = GetComponent<CanvasGroup>();
+        dayReset = GetComponent<DayReset>();
         HideOverlay();
     }
 
@@ -63,9 +74,13 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
         nightClock.NightEnded += QueueMorningResult;
 
-        if (!nightStarted)
+        if (phase == DayPhase.Introduction)
         {
-            ShowOverlay($"{startingMessage}\n\nClick to start");
+            ShowOverlay($"Day {Day}\n{startingMessage}\n\nClick to start");
+        }
+        else if (phase == DayPhase.Morning)
+        {
+            ShowOverlay(morningMessage);
         }
     }
 
@@ -81,12 +96,20 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (nightStarted || eventData.button != PointerEventData.InputButton.Left)
+        if (phase == DayPhase.Night || !overlay.blocksRaycasts || !nightClock.isActiveAndEnabled
+            || eventData.button != PointerEventData.InputButton.Left)
         {
             return;
         }
 
-        nightStarted = true;
+        if (phase == DayPhase.Morning)
+        {
+            dayReset.ReturnMovedItems();
+            Day++;
+        }
+
+        SceneScore.BeginDay();
+        phase = DayPhase.Night;
         HideOverlay();
         nightClock.StartNight();
     }
@@ -98,7 +121,14 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
             showMorningResult = false;
             SceneScore.RefreshItems();
             double score = SceneScore.ToDisplayScore(SceneScore.GetTotal());
-            ShowOverlay($"Morning\n{GetMorningMessage(score)}");
+            SuspicionOutcome outcome = GetMorningOutcome(score);
+            int scoreChange = outcome?.gameScoreChange ?? 0;
+            GameScore += scoreChange;
+            phase = DayPhase.Morning;
+            morningMessage = $"Day {Day} · Morning\n{outcome?.message ?? DefaultMorningMessage}\n\n"
+                + $"Item score {score:0.#}\nGame score {GameScore} ({scoreChange:+0;-0;0})\n\n"
+                + $"Click to start Day {Day + 1}";
+            ShowOverlay(morningMessage);
         }
 
         if (Time.unscaledTime >= hideAt)
@@ -107,21 +137,20 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    private string GetMorningMessage(double score)
+    private SuspicionOutcome GetMorningOutcome(double score)
     {
-        string message = DefaultMorningMessage;
-        int bestMinimumScore = -1;
+        SuspicionOutcome best = null;
 
         foreach (SuspicionOutcome outcome in suspicionThresholds)
         {
-            if (outcome.minimumScore > bestMinimumScore && score >= outcome.minimumScore)
+            if (outcome != null && score >= outcome.minimumScore
+                && (best == null || outcome.minimumScore > best.minimumScore))
             {
-                bestMinimumScore = outcome.minimumScore;
-                message = outcome.message;
+                best = outcome;
             }
         }
 
-        return message;
+        return best;
     }
 
     public void ShowOverlay(string message, float durationSeconds = 0f)
@@ -145,5 +174,9 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    private void QueueMorningResult() => showMorningResult = true;
+    private void QueueMorningResult()
+    {
+        DragAndDropEvents.ActiveDrag?.CancelDrag();
+        showMorningResult = true;
+    }
 }

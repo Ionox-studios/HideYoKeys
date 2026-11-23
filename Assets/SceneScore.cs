@@ -11,6 +11,16 @@ internal static class SceneScore
         Items = UnityEngine.Object.FindObjectsByType<ItemScore>(FindObjectsInactive.Include);
     }
 
+    public static void BeginDay()
+    {
+        Physics.SyncTransforms();
+        RefreshItems();
+        foreach (ItemScore item in Items)
+        {
+            item.CaptureDayStart();
+        }
+    }
+
     public static int GetTotal()
     {
         int total = 0;

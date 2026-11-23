@@ -43,6 +43,35 @@ public class DrawerContents : MonoBehaviour
     private readonly List<CapturedItem> contents =
         new List<CapturedItem>();
 
+    public bool TryGetStoredOpenPosition(DragAndDropEvents drag, out Vector3 position)
+    {
+        CapturedItem item = contents.Find(item => item.drag == drag);
+        position = item != null ? transform.TransformPoint(item.openLocalPosition) : default;
+        return item != null;
+    }
+
+    public void ReleaseItem(DragAndDropEvents drag)
+    {
+        CapturedItem item = contents.Find(item => item.drag == drag);
+        if (item == null)
+            return;
+
+        contents.Remove(item);
+        RestoreItemState(item);
+    }
+
+    public bool TryStoreReturnedItem(DragAndDropEvents drag, Vector3 openPosition)
+    {
+        if (isOpen || openInteriorZone == null || transform.IsChildOf(drag.transform)
+            || !PivotIsInside(openPosition))
+            return false;
+
+        CapturedItem item = CaptureItem(drag, transform.InverseTransformPoint(openPosition));
+        contents.Add(item);
+        ShiftItem(item);
+        return true;
+    }
+
     public void Apply(bool open)
     {
         bool useStartingContents = !hasAppliedInitialState && startingContents.Count > 0;
@@ -141,19 +170,23 @@ public class DrawerContents : MonoBehaviour
             if (drag == null)
                 continue;
 
-            Rigidbody rb = drag.GetComponentInChildren<Rigidbody>();
-            contents.Add(new CapturedItem
-            {
-                drag = drag,
-                openLocalPosition = item.openLocalPosition,
-                wasDraggable = drag.enabled,
-
-                rb = rb,
-                wasKinematic = rb != null && rb.isKinematic,
-                hadGravity = rb != null && rb.useGravity,
-                hadCollisions = rb != null && rb.detectCollisions
-            });
+            contents.Add(CaptureItem(drag, item.openLocalPosition));
         }
+    }
+
+    private static CapturedItem CaptureItem(DragAndDropEvents drag, Vector3 openLocalPosition)
+    {
+        Rigidbody rb = drag.GetComponentInChildren<Rigidbody>();
+        return new CapturedItem
+        {
+            drag = drag,
+            openLocalPosition = openLocalPosition,
+            wasDraggable = drag.enabled,
+            rb = rb,
+            wasKinematic = rb != null && rb.isKinematic,
+            hadGravity = rb != null && rb.useGravity,
+            hadCollisions = rb != null && rb.detectCollisions
+        };
     }
 
 #if UNITY_EDITOR
@@ -213,22 +246,23 @@ public class DrawerContents : MonoBehaviour
     {
         foreach (CapturedItem item in contents)
         {
-            if (item.drag == null)
-                continue;
-
-            item.drag.enabled = false;
-
-            if (item.rb != null)
+            if (item.drag != null)
             {
-                item.rb.isKinematic = true;
-                item.rb.useGravity = false;
-                item.rb.detectCollisions = false;
+                ShiftItem(item);
             }
-
-            item.drag.transform.position = transform.TransformPoint(
-                item.openLocalPosition + closingOffset
-            );
         }
+    }
+
+    private void ShiftItem(CapturedItem item)
+    {
+        item.drag.enabled = false;
+        if (item.rb != null)
+        {
+            item.rb.isKinematic = true;
+            item.rb.useGravity = false;
+            item.rb.detectCollisions = false;
+        }
+        item.drag.transform.position = transform.TransformPoint(item.openLocalPosition + closingOffset);
     }
 
     private void RestoreContents()
@@ -251,15 +285,23 @@ public class DrawerContents : MonoBehaviour
                     transform.TransformPoint(item.openLocalPosition);
 
                 Physics.SyncTransforms();
-
-                item.rb.detectCollisions = item.hadCollisions;
-                item.rb.useGravity = item.hadGravity;
-                item.rb.isKinematic = item.wasKinematic;
             }
 
-            item.drag.enabled = item.wasDraggable;
+            RestoreItemState(item);
         }
 
         contents.Clear();
+    }
+
+    private static void RestoreItemState(CapturedItem item)
+    {
+        if (item.rb != null)
+        {
+            item.rb.detectCollisions = item.hadCollisions;
+            item.rb.useGravity = item.hadGravity;
+            item.rb.isKinematic = item.wasKinematic;
+        }
+
+        item.drag.enabled = item.wasDraggable;
     }
 }

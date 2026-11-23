@@ -5,8 +5,12 @@ using UnityEngine;
 [RequireComponent(typeof(TextMeshProUGUI))]
 public class MetaScore : MonoBehaviour
 {
+    [SerializeField] private GameplayUI gameplayUI;
+
     private TextMeshProUGUI scoreText;
     private int? lastTotal;
+    private int lastDay;
+    private long lastGameScore;
 
     private void Awake()
     {
@@ -22,12 +26,19 @@ public class MetaScore : MonoBehaviour
     private void LateUpdate()
     {
         int total = SceneScore.GetTotal();
-        if (lastTotal == total)
+        int day = gameplayUI != null ? gameplayUI.Day : 0;
+        long gameScore = gameplayUI != null ? gameplayUI.GameScore : 0;
+        if (lastTotal == total && lastDay == day && lastGameScore == gameScore)
         {
             return;
         }
 
         lastTotal = total;
-        scoreText.text = SceneScore.ToDisplayScore(total).ToString("0.#");
+        lastDay = day;
+        lastGameScore = gameScore;
+        string itemScore = SceneScore.ToDisplayScore(total).ToString("0.#");
+        scoreText.text = gameplayUI != null
+            ? $"Day {day}\nItem score {itemScore}\nGame score {gameScore}"
+            : itemScore;
     }
 }

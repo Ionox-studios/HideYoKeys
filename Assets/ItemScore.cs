@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ItemScore : MonoBehaviour
@@ -28,18 +29,31 @@ public class ItemScore : MonoBehaviour
     public int hiddenPoints;
     public int totalScore;
 
-    private Vector3 originalPosition;
-    private ScoreZone originalRoom;
+    private bool hasDayStart;
+    private Rigidbody body;
+    private Vector3 dayStartPosition;
+    private ScoreZone dayStartRoom;
+    private readonly HashSet<ScoreZone> dayStartZones = new();
+    private bool startedHidden;
 
     private bool isDragging;
     private bool isHidden;
     private float nextVisibilityCheck;
 
+    // An interpolated transform can still show the previous pose just after an overnight return.
+    private Vector3 ScoringPosition => body != null ? body.position : transform.position;
+
     private void Start()
     {
-        originalPosition = transform.position;
-        originalRoom = FindRoom();
+        if (!hasDayStart)
+        {
+            CaptureDayStart();
+        }
+    }
 
+    public void CaptureDayStart()
+    {
+        body = GetComponent<Rigidbody>();
         if (scoringCamera == null)
         {
             scoringCamera = Camera.main;
@@ -47,16 +61,33 @@ public class ItemScore : MonoBehaviour
 
         if (itemRenderer == null)
         {
-            itemRenderer = GetComponentInChildren<Renderer>();
+            itemRenderer = GetComponentInChildren<Renderer>(true);
         }
 
-        nextVisibilityCheck = Time.time + 1f;
+        hasDayStart = true;
+        dayStartPosition = ScoringPosition;
+        dayStartRoom = FindRoom(dayStartPosition);
+        dayStartZones.Clear();
+        foreach (ScoreZone zone in ScoreZone.ActiveZones)
+        {
+            if (zone.zoneType != ScoreZone.ZoneType.Room && zone.Contains(dayStartPosition))
+            {
+                dayStartZones.Add(zone);
+            }
+        }
+
+        startedHidden = gameObject.activeInHierarchy && CheckHidden();
+        isHidden = startedHidden;
+        nextVisibilityCheck = Time.time + Mathf.Max(0.1f, visibilityCheckInterval);
+
+        distancePoints = drawerPoints = zonePoints = hiddenPoints = totalScore = 0;
     }
 
     private void LateUpdate()
     {
-        UpdateDistancePoints();
-        UpdateZonePoints();
+        Vector3 position = ScoringPosition;
+        UpdateDistancePoints(position);
+        UpdateZonePoints(position);
 
         if (!isDragging && Time.time >= nextVisibilityCheck)
         {
@@ -68,7 +99,7 @@ public class ItemScore : MonoBehaviour
 
         hiddenPoints = 0;
 
-        if (!isDragging && isHidden)
+        if (!isDragging && isHidden && !startedHidden && position != dayStartPosition)
         {
             hiddenPoints = hiddenBonus;
         }
@@ -94,22 +125,19 @@ public class ItemScore : MonoBehaviour
         nextVisibilityCheck = Time.time + 1f;
     }
 
-    private void UpdateDistancePoints()
+    private void UpdateDistancePoints(Vector3 position)
     {
-        ScoreZone currentRoom = FindRoom();
+        ScoreZone currentRoom = FindRoom(position);
 
-        if (originalRoom != null
+        if (dayStartRoom != null
             && currentRoom != null
-            && currentRoom != originalRoom)
+            && currentRoom != dayStartRoom)
         {
             distancePoints = maximumDistancePoints;
             return;
         }
 
-        float distance = Vector3.Distance(
-            originalPosition,
-            transform.position
-        );
+        float distance = Vector3.Distance(dayStartPosition, position);
 
         float fraction = Mathf.Clamp01(
             distance / Mathf.Max(0.001f, distanceForMaximum)
@@ -120,12 +148,12 @@ public class ItemScore : MonoBehaviour
         );
     }
 
-    private ScoreZone FindRoom()
+    private static ScoreZone FindRoom(Vector3 position)
     {
         foreach (ScoreZone zone in ScoreZone.ActiveZones)
         {
             if (zone.zoneType == ScoreZone.ZoneType.Room
-                && zone.Contains(transform.position))
+                && zone.Contains(position))
             {
                 return zone;
             }
@@ -134,14 +162,14 @@ public class ItemScore : MonoBehaviour
         return null;
     }
 
-    private void UpdateZonePoints()
+    private void UpdateZonePoints(Vector3 position)
     {
         drawerPoints = 0;
         zonePoints = 0;
 
         foreach (ScoreZone zone in ScoreZone.ActiveZones)
         {
-            if (!zone.Contains(transform.position))
+            if (dayStartZones.Contains(zone) || !zone.Contains(position))
             {
                 continue;
             }

@@ -67,9 +67,12 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (!itemMotion.IsHeld) return;
         if (gameCursor != null && eventData.button != capturedButton) return;
         FinishDrag(true);
     }
+
+    public void CancelDrag() => FinishDrag(false);
 
     private void FinishDrag(bool alignMouse)
     {
@@ -95,7 +98,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (gameCursor == null) DragTo(eventData.position);
+        if (itemMotion.IsHeld && gameCursor == null) DragTo(eventData.position);
     }
 
     private void LateUpdate()
