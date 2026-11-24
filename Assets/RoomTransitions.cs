@@ -100,5 +100,7 @@ public class RoomTransitions : MonoBehaviour
         DragAndDropEvents held = DragAndDropEvents.ActiveDrag;
         if (held != null) held.OnRoomChanged(delta, viewCamera);
         Physics.SyncTransforms();
+
+        if (held != null) PlayerEnergy.Active?.SpendForRoomSwap();
     }
 }

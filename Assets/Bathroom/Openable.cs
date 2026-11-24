@@ -22,6 +22,9 @@ public class Openable : MonoBehaviour
         if (isOpen == value)
             return;
 
+        if (value && Application.IsPlaying(this) && PlayerEnergy.Active?.TrySpendForOpening() == false)
+            return;
+
         isOpen = value;
         onOpenChanged.Invoke(isOpen);
     }

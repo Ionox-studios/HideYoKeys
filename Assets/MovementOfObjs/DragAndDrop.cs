@@ -37,8 +37,13 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     public void OnPointerDown(PointerEventData eventData)
     {
-       Vector3 grabPoint = eventData.pointerCurrentRaycast.worldPosition;
-       itemMotion.BeginGrab(grabPoint);
+        if (ActiveDrag != null || PlayerEnergy.Active?.CanStartAction == false)
+            return;
+
+        Vector3 grabPoint = eventData.pointerCurrentRaycast.worldPosition;
+        itemMotion.BeginGrab(grabPoint);
+        if (!itemMotion.IsHeld)
+            return;
 
         ActiveDrag = this;
         lastPointerPosition = eventData.position;
