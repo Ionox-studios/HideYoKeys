@@ -22,11 +22,15 @@ public class Openable : MonoBehaviour
         if (isOpen == value)
             return;
 
-        if (value && Application.IsPlaying(this) && PlayerEnergy.Active?.TrySpendForOpening() == false)
+        bool isPlaying = Application.IsPlaying(this);
+        if (value && isPlaying && PlayerEnergy.Active?.TrySpendForOpening() == false)
             return;
 
         isOpen = value;
         onOpenChanged.Invoke(isOpen);
+
+        if (isPlaying)
+            SoundMeter.Active?.RecordOpenableChange(value, transform.position);
     }
 
     [ContextMenu("Toggle Open")]

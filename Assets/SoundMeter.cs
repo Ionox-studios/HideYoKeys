@@ -1,0 +1,98 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public class SoundMeter : MonoBehaviour
+{
+    internal const float DefaultMinimumImpactSpeed = 0.5f;
+    internal const float DefaultImpactCooldownSeconds = 0.2f;
+
+    [Min(1f)] public float maxSoundPoints = 100f;
+    [Min(0f)] public float openingCost = 3f;
+    [Min(0f)] public float closingCost = 7f;
+    [Tooltip("Points charged per unit of impact speed in Unity units per second.")]
+    [Min(0f)] public float impactPointsPerSpeed = 4f;
+    [Min(0f)] public float maxImpactCost = 25f;
+    [Min(0f)] public float minimumImpactSpeed = DefaultMinimumImpactSpeed;
+    [Tooltip("Seconds between impact charges for each object.")]
+    [Min(0f)] public float impactCooldownSeconds = DefaultImpactCooldownSeconds;
+    [Min(0f)] public float recoveryPerSecond = 3f;
+
+    [SerializeField] private Image fillImage;
+    [SerializeField] private NightClock nightClock;
+    [Tooltip("Optional one-shot particle prefab placed at the source of each sound.")]
+    [SerializeField] private ParticleSystem soundWavePrefab;
+
+    public static SoundMeter Active { get; private set; }
+    public float CurrentPoints { get; private set; }
+
+    private float Capacity => Mathf.Max(1f, maxSoundPoints);
+
+    private void Awake() => Refill();
+
+    private void OnEnable()
+    {
+        if (nightClock == null)
+        {
+            Debug.LogError("Assign the Night Clock to Sound Meter.", this);
+            enabled = false;
+            return;
+        }
+
+        if (Active != null && Active != this)
+        {
+            Debug.LogError("Use one active Sound Meter component.", this);
+            enabled = false;
+            return;
+        }
+
+        Active = this;
+        nightClock.NightStarted += Refill;
+    }
+
+    private void OnDisable()
+    {
+        if (Active != this)
+            return;
+
+        if (nightClock != null)
+            nightClock.NightStarted -= Refill;
+        Active = null;
+    }
+
+    private void Update()
+    {
+        if (nightClock != null && nightClock.IsPlayingNight)
+            SetPoints(CurrentPoints + Mathf.Max(0f, recoveryPerSecond) * Time.deltaTime);
+    }
+
+    public void RecordOpenableChange(bool opened, Vector3 position) =>
+        Spend(opened ? openingCost : closingCost, position);
+
+    internal void RecordImpact(float speed, Vector3 position) =>
+        Spend(Mathf.Min(speed * impactPointsPerSpeed, maxImpactCost), position);
+
+    private void Refill() => SetPoints(Capacity);
+
+    private void Spend(float cost, Vector3 position)
+    {
+        if (nightClock == null || !nightClock.IsPlayingNight || cost <= 0f)
+            return;
+
+        SetPoints(CurrentPoints - cost);
+        if (soundWavePrefab != null)
+        {
+            ParticleSystem wave = Instantiate(soundWavePrefab, position, Quaternion.identity);
+            wave.Play();
+        }
+
+        if (CurrentPoints <= 0f)
+            nightClock.EndNight();
+    }
+
+    private void SetPoints(float points)
+    {
+        CurrentPoints = Mathf.Clamp(points, 0f, Capacity);
+        if (fillImage != null)
+            fillImage.fillAmount = CurrentPoints / Capacity;
+    }
+}

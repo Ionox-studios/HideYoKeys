@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody), typeof(ConfigurableJoint))]
@@ -15,8 +16,11 @@ public class ItemMotion : MonoBehaviour
     private ConfigurableJoint grabJoint;
     private Vector3 grabOffset;
     private Vector3 grabTarget;
+    private double nextImpactTime;
 
     public bool IsHeld { get; private set; }
+    /// <summary>Reports a qualifying collision with its impact speed and world position.</summary>
+    public event Action<float, Vector3> Impacted;
 
     public Vector3 PhysicalGrabWorldPosition => rb.position + rb.rotation * grabOffset;
     public Vector3 RenderedGrabWorldPosition => transform.position + transform.rotation * grabOffset;
@@ -116,6 +120,42 @@ public class ItemMotion : MonoBehaviour
         }
         rb.WakeUp();
     }
+
+    private void OnCollisionEnter(Collision collision) => ReportImpact(collision);
+    private void OnCollisionStay(Collision collision) => ReportImpact(collision);
+
+    private void ReportImpact(Collision collision)
+    {
+        double now = Time.fixedTimeAsDouble;
+        if (!isActiveAndEnabled || now < nextImpactTime || collision.contactCount == 0)
+            return;
+
+        float impactSpeed = 0f;
+        Vector3 impactPosition = collision.GetContact(0).point;
+        Vector3 relativeVelocity = collision.relativeVelocity;
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            ContactPoint contact = collision.GetContact(i);
+            float speed = Mathf.Abs(Vector3.Dot(relativeVelocity, contact.normal));
+            if (speed > impactSpeed)
+            {
+                impactSpeed = speed;
+                impactPosition = contact.point;
+            }
+        }
+
+        SoundMeter meter = SoundMeter.Active;
+        float minimumSpeed = meter != null ? meter.minimumImpactSpeed : SoundMeter.DefaultMinimumImpactSpeed;
+        if (impactSpeed <= 0f || impactSpeed < minimumSpeed)
+            return;
+
+        float cooldown = meter != null ? meter.impactCooldownSeconds : SoundMeter.DefaultImpactCooldownSeconds;
+        nextImpactTime = now + Mathf.Max(0f, cooldown);
+        if (meter != null)
+            meter.RecordImpact(impactSpeed, impactPosition);
+        Impacted?.Invoke(impactSpeed, impactPosition);
+    }
+
     private void SetLinearMotion(ConfigurableJoint joint, ConfigurableJointMotion motion)
     {
         joint.xMotion = joint.yMotion = joint.zMotion = motion;
