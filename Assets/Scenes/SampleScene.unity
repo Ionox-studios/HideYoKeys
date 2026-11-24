@@ -35000,6 +35000,7 @@ MonoBehaviour:
   spectrum: {fileID: 2147400508}
   paranoiaGauge: {fileID: 2147400500}
   soundWavePrefab: {fileID: 8083099645612003573, guid: 50891cea993286c4da7f76f92724bae7, type: 3}
+  dropImpactClip: {fileID: 8300000, guid: 94b54eb4f82eeb14baa534d78116db09, type: 3}
 --- !u!114 &2147400500
 MonoBehaviour:
   m_ObjectHideFlags: 0

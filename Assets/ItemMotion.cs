@@ -17,6 +17,7 @@ public class ItemMotion : MonoBehaviour
     private Vector3 grabOffset;
     private Vector3 grabTarget;
     private double nextImpactTime;
+    private bool awaitingDropImpact;
 
     public bool IsHeld { get; private set; }
     /// <summary>Reports a qualifying collision with its impact speed and world position.</summary>
@@ -89,6 +90,7 @@ public class ItemMotion : MonoBehaviour
         grabJoint.angularYMotion = ConfigurableJointMotion.Free;
         grabJoint.angularZMotion = ConfigurableJointMotion.Free;
         IsHeld = true;
+        awaitingDropImpact = false;
         rb.WakeUp();
 
     }
@@ -105,11 +107,16 @@ public class ItemMotion : MonoBehaviour
         {
             grabBody.MovePosition(grabTarget);
         }
+        else if (awaitingDropImpact && rb.IsSleeping())
+        {
+            awaitingDropImpact = false;
+        }
     }
     public void EndGrab()
     {
         if (!IsHeld) return;
         IsHeld = false;
+        awaitingDropImpact = true;
 
         //free it immediate destoy itself if end of frame
         if(grabJoint != null)
@@ -151,12 +158,14 @@ public class ItemMotion : MonoBehaviour
 
         float cooldown = meter != null ? meter.impactCooldownSeconds : SoundMeter.DefaultImpactCooldownSeconds;
         nextImpactTime = now + Mathf.Max(0f, cooldown);
+        bool isDropImpact = awaitingDropImpact;
+        awaitingDropImpact = false;
         if (meter != null)
         {
             Rigidbody otherBody = collision.rigidbody;
             bool involvesHeldItem = IsHeld || (otherBody != null
                 && otherBody.TryGetComponent(out ItemMotion otherItem) && otherItem.IsHeld);
-            meter.RecordImpact(impactSpeed, impactPosition, involvesHeldItem);
+            meter.RecordImpact(impactSpeed, impactPosition, involvesHeldItem, isDropImpact);
         }
         Impacted?.Invoke(impactSpeed, impactPosition);
     }
@@ -166,7 +175,11 @@ public class ItemMotion : MonoBehaviour
         joint.xMotion = joint.yMotion = joint.zMotion = motion;
 
     }
-    private void OnDisable() => EndGrab();
+    private void OnDisable()
+    {
+        EndGrab();
+        awaitingDropImpact = false;
+    }
     private void OnDestroy()
     {
         if (grabBody != null)
