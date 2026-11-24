@@ -1,21 +1,17 @@
-using TMPro;
+using System.Globalization;
 using UnityEngine;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(1)]
-[RequireComponent(typeof(TextMeshProUGUI))]
+[RequireComponent(typeof(Text))]
 public class MetaScore : MonoBehaviour
 {
-    [SerializeField] private GameplayUI gameplayUI;
-
-    private TextMeshProUGUI scoreText;
+    private Text scoreText;
     private int? lastTotal;
-    private int lastDay;
-    private long lastGameScore;
 
     private void Awake()
     {
-        scoreText = GetComponent<TextMeshProUGUI>();
-        scoreText.raycastTarget = false;
+        scoreText = GetComponent<Text>();
     }
 
     private void Start()
@@ -26,19 +22,12 @@ public class MetaScore : MonoBehaviour
     private void LateUpdate()
     {
         int total = SceneScore.GetTotal();
-        int day = gameplayUI != null ? gameplayUI.Day : 0;
-        long gameScore = gameplayUI != null ? gameplayUI.GameScore : 0;
-        if (lastTotal == total && lastDay == day && lastGameScore == gameScore)
+        if (lastTotal == total)
         {
             return;
         }
 
         lastTotal = total;
-        lastDay = day;
-        lastGameScore = gameScore;
-        string itemScore = SceneScore.ToDisplayScore(total).ToString("0.#");
-        scoreText.text = gameplayUI != null
-            ? $"Day {day}\nItem score {itemScore}\nGame score {gameScore}"
-            : itemScore;
+        scoreText.text = total.ToString(CultureInfo.InvariantCulture);
     }
 }

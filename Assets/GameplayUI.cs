@@ -31,7 +31,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private List<SuspicionOutcome> suspicionThresholds = new List<SuspicionOutcome>
     {
         new SuspicionOutcome { minimumScore = 0, message = DefaultMorningMessage },
-        new SuspicionOutcome { minimumScore = 25, message = "He suspects a ghost.", gameScoreChange = 1 }
+        new SuspicionOutcome { minimumScore = 250, message = "He suspects a ghost.", gameScoreChange = 1 }
     };
 
     public int Day { get; private set; } = 1;
@@ -120,13 +120,13 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         {
             showMorningResult = false;
             SceneScore.RefreshItems();
-            double score = SceneScore.ToDisplayScore(SceneScore.GetTotal());
+            int score = SceneScore.GetTotal();
             SuspicionOutcome outcome = GetMorningOutcome(score);
             int scoreChange = outcome?.gameScoreChange ?? 0;
             GameScore += scoreChange;
             phase = DayPhase.Morning;
             morningMessage = $"Day {Day} · Morning\n{outcome?.message ?? DefaultMorningMessage}\n\n"
-                + $"Item score {score:0.#}\nGame score {GameScore} ({scoreChange:+0;-0;0})\n\n"
+                + $"Item score {score}\nGame score {GameScore} ({scoreChange:+0;-0;0})\n\n"
                 + $"Click to start Day {Day + 1}";
             ShowOverlay(morningMessage);
         }
@@ -137,7 +137,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    private SuspicionOutcome GetMorningOutcome(double score)
+    private SuspicionOutcome GetMorningOutcome(int score)
     {
         SuspicionOutcome best = null;
 

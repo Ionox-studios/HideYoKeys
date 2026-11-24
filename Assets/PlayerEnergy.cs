@@ -11,12 +11,6 @@ public class PlayerEnergy : MonoBehaviour
     [Range(0f, 1f)] public float minimumActionFraction = 0.1f;
 
     [SerializeField] private Image fillImage;
-    [SerializeField] private Color fillColor = new Color(0.35f, 0.8f, 0.4f);
-    [SerializeField] private Color lowEnergyColor = new Color(0.9f, 0.25f, 0.25f);
-    [Tooltip("Optional background for the low-energy portion of the bar.")]
-    [SerializeField] private RectTransform lowEnergyZone;
-    [Tooltip("Optional Filled Image inside Low Energy Zone that displays the remaining energy in that section.")]
-    [SerializeField] private Image lowEnergyFillImage;
 
     public static PlayerEnergy Active { get; private set; }
     public float CurrentEnergy { get; private set; }
@@ -85,40 +79,7 @@ public class PlayerEnergy : MonoBehaviour
 
     private void RefreshBar()
     {
-        float fraction = Fraction;
-        float threshold = Mathf.Clamp01(minimumActionFraction);
-        bool hasSeparateLowEnergyFill = lowEnergyZone != null && lowEnergyFillImage != null;
-
         if (fillImage != null)
-        {
-            if (hasSeparateLowEnergyFill)
-            {
-                SetHorizontalRange(fillImage.rectTransform, threshold, 1f);
-                fillImage.fillAmount = Mathf.InverseLerp(threshold, 1f, fraction);
-                fillImage.color = fillColor;
-            }
-            else
-            {
-                fillImage.fillAmount = fraction;
-                fillImage.color = CanStartAction ? fillColor : lowEnergyColor;
-            }
-        }
-
-        if (lowEnergyZone != null)
-            SetHorizontalRange(lowEnergyZone, 0f, threshold);
-
-        if (!hasSeparateLowEnergyFill)
-            return;
-
-        lowEnergyFillImage.fillAmount = Mathf.InverseLerp(0f, threshold, fraction);
-        lowEnergyFillImage.color = lowEnergyColor;
-    }
-
-    private static void SetHorizontalRange(RectTransform rect, float start, float end)
-    {
-        rect.anchorMin = new Vector2(start, rect.anchorMin.y);
-        rect.anchorMax = new Vector2(end, rect.anchorMax.y);
-        rect.offsetMin = new Vector2(0f, rect.offsetMin.y);
-        rect.offsetMax = new Vector2(0f, rect.offsetMax.y);
+            fillImage.fillAmount = Fraction;
     }
 }

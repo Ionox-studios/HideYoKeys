@@ -2,8 +2,8 @@ using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-[RequireComponent(typeof(TextMeshProUGUI))]
 public class NightClock : MonoBehaviour
 {
     private const int MinutesPerDay = 24 * 60;
@@ -19,6 +19,9 @@ public class NightClock : MonoBehaviour
     [Tooltip("Optional Audio Source dedicated to the night's music.")]
     public AudioSource nightMusic;
 
+    [SerializeField] private Text clockDigits;
+    [SerializeField] private Graphic amIndicator;
+
     public event Action NightStarted;
     public event Action NightEnded;
     public bool IsPaused { get; set; }
@@ -32,7 +35,13 @@ public class NightClock : MonoBehaviour
 
     private void Awake()
     {
-        clockText = GetComponent<TextMeshProUGUI>();
+        if (clockDigits == null && !TryGetComponent(out clockText))
+        {
+            Debug.LogError("Assign the clock digits or add a TextMeshPro UI label to the Night Clock.", this);
+            enabled = false;
+            return;
+        }
+
         if (nightMusic == null)
         {
             nightMusic = GetComponent<AudioSource>();
@@ -116,7 +125,19 @@ public class NightClock : MonoBehaviour
         int hour = totalMinutes % MinutesPerDay / 60;
         int minute = totalMinutes % 60;
         int displayHour = (hour + 11) % 12 + 1;
-        string period = hour < 12 ? "AM" : "PM";
-        clockText.text = $"{displayHour}:{minute:00} {period}";
+        bool isAm = hour < 12;
+        if (clockDigits != null)
+        {
+            clockDigits.text = $"{displayHour}:{minute:00}";
+        }
+        else
+        {
+            clockText.text = $"{displayHour}:{minute:00} {(isAm ? "AM" : "PM")}";
+        }
+
+        if (amIndicator != null)
+        {
+            amIndicator.enabled = isAm;
+        }
     }
 }

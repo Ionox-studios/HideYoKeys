@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 public class SoundMeter : MonoBehaviour
 {
@@ -19,8 +18,9 @@ public class SoundMeter : MonoBehaviour
     [Min(0f)] public float impactCooldownSeconds = DefaultImpactCooldownSeconds;
     [Min(0f)] public float recoveryPerSecond = 3f;
 
-    [SerializeField] private Image fillImage;
     [SerializeField] private NightClock nightClock;
+    [SerializeField] private SoundSpectrum spectrum;
+    [SerializeField] private ParanoiaGauge paranoiaGauge;
     [Tooltip("Optional one-shot particle prefab placed at the source of each sound.")]
     [SerializeField] private ParticleSystem soundWavePrefab;
 
@@ -65,6 +65,9 @@ public class SoundMeter : MonoBehaviour
     {
         if (nightClock != null && nightClock.IsPlayingNight)
             SetPoints(CurrentPoints + Mathf.Max(0f, recoveryPerSecond) * Time.deltaTime);
+
+        if (paranoiaGauge != null)
+            paranoiaGauge.ShowNoise(1f - CurrentPoints / Capacity, Time.unscaledDeltaTime);
     }
 
     public void RecordOpenableChange(bool opened, Vector3 position) =>
@@ -79,7 +82,14 @@ public class SoundMeter : MonoBehaviour
         Spend(cost, position);
     }
 
-    private void Refill() => SetPoints(Capacity);
+    private void Refill()
+    {
+        SetPoints(Capacity);
+        if (spectrum != null)
+            spectrum.Clear();
+        if (paranoiaGauge != null)
+            paranoiaGauge.ShowNoise(0f, 0f);
+    }
 
     private void Spend(float cost, Vector3 position)
     {
@@ -87,6 +97,9 @@ public class SoundMeter : MonoBehaviour
             return;
 
         SetPoints(CurrentPoints - cost);
+        if (spectrum != null)
+            spectrum.PlayBurst(Mathf.Clamp01(cost / Mathf.Max(1f, maxImpactCost)));
+
         if (soundWavePrefab != null)
         {
             ParticleSystem wave = Instantiate(soundWavePrefab, position, Quaternion.identity);
@@ -100,7 +113,5 @@ public class SoundMeter : MonoBehaviour
     private void SetPoints(float points)
     {
         CurrentPoints = Mathf.Clamp(points, 0f, Capacity);
-        if (fillImage != null)
-            fillImage.fillAmount = CurrentPoints / Capacity;
     }
 }

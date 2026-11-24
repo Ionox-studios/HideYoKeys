@@ -34,6 +34,4 @@ internal static class SceneScore
 
         return total;
     }
-
-    public static double ToDisplayScore(int total) => total / 10d;
 }
