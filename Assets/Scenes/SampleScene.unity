@@ -1438,7 +1438,7 @@ GameObject:
   - component: {fileID: 76180423}
   m_Layer: 2
   m_Name: RoofCollision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3167,7 +3167,7 @@ GameObject:
   - component: {fileID: 175828484}
   m_Layer: 2
   m_Name: COLLISIONS
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4035,7 +4035,7 @@ GameObject:
   - component: {fileID: 214853479}
   m_Layer: 2
   m_Name: Left Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -6434,7 +6434,7 @@ GameObject:
   - component: {fileID: 341895425}
   m_Layer: 0
   m_Name: IdiocyCollider
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -6805,7 +6805,7 @@ GameObject:
   - component: {fileID: 360893905}
   m_Layer: 0
   m_Name: IdiocyCollider
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -8289,7 +8289,7 @@ GameObject:
   - component: {fileID: 474968048}
   m_Layer: 2
   m_Name: Right Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -9218,7 +9218,7 @@ GameObject:
   - component: {fileID: 558544769}
   m_Layer: 2
   m_Name: Left Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -14955,7 +14955,7 @@ GameObject:
   - component: {fileID: 935876494}
   m_Layer: 2
   m_Name: Right Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16050,7 +16050,7 @@ GameObject:
   - component: {fileID: 983805829}
   m_Layer: 0
   m_Name: IdiocyCollider
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16162,7 +16162,7 @@ GameObject:
   - component: {fileID: 988717562}
   m_Layer: 2
   m_Name: RoofCollision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16363,7 +16363,7 @@ GameObject:
   - component: {fileID: 994182294}
   m_Layer: 2
   m_Name: COLLISIONS
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16488,7 +16488,7 @@ GameObject:
   - component: {fileID: 1004078917}
   m_Layer: 2
   m_Name: Right Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -16734,7 +16734,7 @@ GameObject:
   - component: {fileID: 1015295461}
   m_Layer: 2
   m_Name: Right Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -18113,7 +18113,7 @@ GameObject:
   - component: {fileID: 1098910566}
   m_Layer: 2
   m_Name: Left Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -20120,7 +20120,7 @@ GameObject:
   - component: {fileID: 1194449444}
   m_Layer: 2
   m_Name: COLLISIONS
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -20160,7 +20160,7 @@ GameObject:
   - component: {fileID: 1221784021}
   m_Layer: 2
   m_Name: RoofCollision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -22641,7 +22641,7 @@ GameObject:
   - component: {fileID: 1341125919}
   m_Layer: 2
   m_Name: COLLISIONS
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -24193,7 +24193,7 @@ GameObject:
   - component: {fileID: 1413285709}
   m_Layer: 2
   m_Name: Left Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -25109,7 +25109,7 @@ GameObject:
   - component: {fileID: 1462079025}
   m_Layer: 2
   m_Name: Right Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -26868,7 +26868,7 @@ GameObject:
   - component: {fileID: 1563741661}
   m_Layer: 2
   m_Name: RoofCollision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -27730,7 +27730,7 @@ GameObject:
   - component: {fileID: 1667060902}
   m_Layer: 2
   m_Name: COLLISIONS
-  m_TagString: Untagged
+  m_TagString: InvisibleBoundary
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -29711,7 +29711,7 @@ GameObject:
   - component: {fileID: 1783158972}
   m_Layer: 2
   m_Name: Left Collision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -32015,7 +32015,7 @@ GameObject:
   - component: {fileID: 1909805794}
   m_Layer: 2
   m_Name: RoofCollision
-  m_TagString: Untagged
+  m_TagString: BoundaryFeedback
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -35001,6 +35001,9 @@ MonoBehaviour:
   paranoiaGauge: {fileID: 2147400500}
   soundWavePrefab: {fileID: 8083099645612003573, guid: 50891cea993286c4da7f76f92724bae7, type: 3}
   dropImpactClip: {fileID: 8300000, guid: 94b54eb4f82eeb14baa534d78116db09, type: 3}
+  heldImpactClip: {fileID: 8300000, guid: e3270863bece48d4392cba81d52b4c04, type: 3}
+  boundaryImpactClip: {fileID: 8300000, guid: 842676c674a671347bbc885aaff70d45, type: 3}
+  boundaryWaveColor: {r: 0.16, g: 0.65, b: 1, a: 1}
 --- !u!114 &2147400500
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42211,6 +42214,10 @@ PrefabInstance:
     - target: {fileID: 8240973934120781041, guid: 50891cea993286c4da7f76f92724bae7, type: 3}
       propertyPath: m_Name
       value: Particle System
+      objectReference: {fileID: 0}
+    - target: {fileID: 8083099645612003573, guid: 50891cea993286c4da7f76f92724bae7, type: 3}
+      propertyPath: playOnAwake
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

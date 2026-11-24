@@ -5,6 +5,9 @@ using UnityEngine;
 
 public class ItemMotion : MonoBehaviour
 {
+    private const string InvisibleBoundaryTag = "InvisibleBoundary";
+    private const string BoundaryFeedbackTag = "BoundaryFeedback";
+
     // controls movement of this one item
     [Header("Camera stuff")]
     [SerializeField] private Camera viewCamera;
@@ -17,6 +20,7 @@ public class ItemMotion : MonoBehaviour
     private Vector3 grabOffset;
     private Vector3 grabTarget;
     private double nextImpactTime;
+    private double nextBoundaryFeedbackTime;
     private bool awaitingDropImpact;
 
     public bool IsHeld { get; private set; }
@@ -128,13 +132,22 @@ public class ItemMotion : MonoBehaviour
         rb.WakeUp();
     }
 
-    private void OnCollisionEnter(Collision collision) => ReportImpact(collision);
-    private void OnCollisionStay(Collision collision) => ReportImpact(collision);
+    private void OnCollisionEnter(Collision collision) => ReportImpact(collision, isNewContact: true);
+    private void OnCollisionStay(Collision collision) => ReportImpact(collision, isNewContact: false);
 
-    private void ReportImpact(Collision collision)
+    private void ReportImpact(Collision collision, bool isNewContact)
     {
+        if (!isActiveAndEnabled || collision.contactCount == 0)
+            return;
+
+        Collider otherCollider = collision.collider;
+        bool givesBoundaryFeedback = otherCollider.CompareTag(BoundaryFeedbackTag);
+        bool hitBoundary = givesBoundaryFeedback || IsInvisibleBoundary(otherCollider.transform);
+        if (hitBoundary && (!givesBoundaryFeedback || !isNewContact))
+            return;
+
         double now = Time.fixedTimeAsDouble;
-        if (!isActiveAndEnabled || now < nextImpactTime || collision.contactCount == 0)
+        if (now < (hitBoundary ? nextBoundaryFeedbackTime : nextImpactTime))
             return;
 
         float impactSpeed = 0f;
@@ -157,6 +170,13 @@ public class ItemMotion : MonoBehaviour
             return;
 
         float cooldown = meter != null ? meter.impactCooldownSeconds : SoundMeter.DefaultImpactCooldownSeconds;
+        if (hitBoundary)
+        {
+            nextBoundaryFeedbackTime = now + Mathf.Max(0f, cooldown);
+            meter?.PlayBoundaryFeedback(impactPosition);
+            return;
+        }
+
         nextImpactTime = now + Mathf.Max(0f, cooldown);
         bool isDropImpact = awaitingDropImpact;
         awaitingDropImpact = false;
@@ -165,9 +185,20 @@ public class ItemMotion : MonoBehaviour
             Rigidbody otherBody = collision.rigidbody;
             bool involvesHeldItem = IsHeld || (otherBody != null
                 && otherBody.TryGetComponent(out ItemMotion otherItem) && otherItem.IsHeld);
-            meter.RecordImpact(impactSpeed, impactPosition, involvesHeldItem, isDropImpact);
+            meter.RecordImpact(impactSpeed, impactPosition, involvesHeldItem, IsHeld, isDropImpact);
         }
         Impacted?.Invoke(impactSpeed, impactPosition);
+    }
+
+    private static bool IsInvisibleBoundary(Transform colliderTransform)
+    {
+        for (Transform current = colliderTransform; current != null; current = current.parent)
+        {
+            if (current.CompareTag(InvisibleBoundaryTag))
+                return true;
+        }
+
+        return false;
     }
 
     private void SetLinearMotion(ConfigurableJoint joint, ConfigurableJointMotion motion)

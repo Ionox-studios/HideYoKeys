@@ -24,8 +24,11 @@ public class SoundMeter : MonoBehaviour
     [Tooltip("Optional one-shot particle prefab placed at the source of each sound.")]
     [SerializeField] private ParticleSystem soundWavePrefab;
     [SerializeField] private AudioClip dropImpactClip;
+    [SerializeField] private AudioClip heldImpactClip;
+    [SerializeField] private AudioClip boundaryImpactClip;
+    [SerializeField] private Color boundaryWaveColor = new Color(0.16f, 0.65f, 1f);
 
-    private AudioSource dropImpactAudio;
+    private AudioSource impactAudio;
 
     public static SoundMeter Active { get; private set; }
     public float CurrentPoints { get; private set; }
@@ -34,10 +37,10 @@ public class SoundMeter : MonoBehaviour
 
     private void Awake()
     {
-        if (dropImpactClip != null)
+        if (dropImpactClip != null || heldImpactClip != null || boundaryImpactClip != null)
         {
-            dropImpactAudio = gameObject.AddComponent<AudioSource>();
-            dropImpactAudio.playOnAwake = false;
+            impactAudio = gameObject.AddComponent<AudioSource>();
+            impactAudio.playOnAwake = false;
         }
 
         Refill();
@@ -85,13 +88,34 @@ public class SoundMeter : MonoBehaviour
     public void RecordOpenableChange(bool opened, Vector3 position) =>
         Spend(opened ? openingCost : closingCost, position);
 
-    internal void RecordImpact(float speed, Vector3 position, bool involvesHeldItem, bool isDropImpact)
+    internal void RecordImpact(float speed, Vector3 position, bool involvesHeldItem, bool isHeld, bool isDropImpact)
     {
         float cost = Mathf.Min(speed * impactPointsPerSpeed, maxImpactCost);
+        bool isUnheldImpact = !involvesHeldItem && !isDropImpact;
         if (involvesHeldItem)
             cost *= Mathf.Clamp01(heldImpactMultiplier);
+        else if (isUnheldImpact)
+            cost *= 0.5f;
 
-        Spend(cost, position, isDropImpact && !involvesHeldItem);
+        AudioClip clip = null;
+        if (isHeld)
+            clip = heldImpactClip;
+        else if (!involvesHeldItem)
+            clip = dropImpactClip;
+
+        // Halving the cost already reduces loudness. Attenuate the clip further for bumps and bounces.
+        Spend(cost, position, clip, isUnheldImpact ? 0.5f : 1f);
+    }
+
+    internal void PlayBoundaryFeedback(Vector3 position)
+    {
+        if (nightClock == null || !nightClock.IsPlayingNight)
+            return;
+
+        if (boundaryImpactClip != null && impactAudio != null)
+            impactAudio.PlayOneShot(boundaryImpactClip, 0.5f);
+
+        PlaySoundWave(position, boundaryWaveColor);
     }
 
     private void Refill()
@@ -103,7 +127,7 @@ public class SoundMeter : MonoBehaviour
             paranoiaGauge.ShowNoise(0f, 0f);
     }
 
-    private void Spend(float cost, Vector3 position, bool playDropSound = false)
+    private void Spend(float cost, Vector3 position, AudioClip clip = null, float volumeScale = 1f)
     {
         if (nightClock == null || !nightClock.IsPlayingNight || cost <= 0f)
             return;
@@ -113,17 +137,32 @@ public class SoundMeter : MonoBehaviour
         if (spectrum != null)
             spectrum.PlayBurst(loudness);
 
-        if (playDropSound && dropImpactAudio != null && dropImpactClip != null)
-            dropImpactAudio.PlayOneShot(dropImpactClip, loudness);
-
-        if (soundWavePrefab != null)
+        if (clip != null && impactAudio != null)
         {
-            ParticleSystem wave = Instantiate(soundWavePrefab, position, Quaternion.identity);
-            wave.Play();
+            // Keep light held impacts audible after the held-item cost reduction.
+            float volume = clip == heldImpactClip ? Mathf.Sqrt(loudness) : loudness;
+            impactAudio.PlayOneShot(clip, volume * volumeScale);
         }
+
+        PlaySoundWave(position);
 
         if (CurrentPoints <= 0f)
             nightClock.EndNight();
+    }
+
+    private void PlaySoundWave(Vector3 position, Color? color = null)
+    {
+        if (soundWavePrefab == null)
+            return;
+
+        ParticleSystem wave = Instantiate(soundWavePrefab, position, Quaternion.identity);
+        if (color.HasValue)
+        {
+            ParticleSystem.MainModule settings = wave.main;
+            settings.startColor = color.Value;
+        }
+
+        wave.Play();
     }
 
     private void SetPoints(float points)
