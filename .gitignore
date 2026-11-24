@@ -25,6 +25,10 @@
 *.userprefs
 *.DotSettings.user
 
+# Local audio assets
+/Assets/SoundS/
+/Assets/SoundS.meta
+
 # Generated artifacts and their Unity metadata
 # Asset .meta files carry GUIDs and import settings and belong in Git.
 *.pidb
