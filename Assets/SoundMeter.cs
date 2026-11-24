@@ -12,6 +12,8 @@ public class SoundMeter : MonoBehaviour
     [Tooltip("Points charged per unit of impact speed in Unity units per second.")]
     [Min(0f)] public float impactPointsPerSpeed = 4f;
     [Min(0f)] public float maxImpactCost = 25f;
+    [Tooltip("Fraction of the normal impact cost charged when either object is held.")]
+    [Range(0f, 1f)] public float heldImpactMultiplier = 0.1f;
     [Min(0f)] public float minimumImpactSpeed = DefaultMinimumImpactSpeed;
     [Tooltip("Seconds between impact charges for each object.")]
     [Min(0f)] public float impactCooldownSeconds = DefaultImpactCooldownSeconds;
@@ -68,8 +70,14 @@ public class SoundMeter : MonoBehaviour
     public void RecordOpenableChange(bool opened, Vector3 position) =>
         Spend(opened ? openingCost : closingCost, position);
 
-    internal void RecordImpact(float speed, Vector3 position) =>
-        Spend(Mathf.Min(speed * impactPointsPerSpeed, maxImpactCost), position);
+    internal void RecordImpact(float speed, Vector3 position, bool involvesHeldItem)
+    {
+        float cost = Mathf.Min(speed * impactPointsPerSpeed, maxImpactCost);
+        if (involvesHeldItem)
+            cost *= Mathf.Clamp01(heldImpactMultiplier);
+
+        Spend(cost, position);
+    }
 
     private void Refill() => SetPoints(Capacity);
 

@@ -152,7 +152,12 @@ public class ItemMotion : MonoBehaviour
         float cooldown = meter != null ? meter.impactCooldownSeconds : SoundMeter.DefaultImpactCooldownSeconds;
         nextImpactTime = now + Mathf.Max(0f, cooldown);
         if (meter != null)
-            meter.RecordImpact(impactSpeed, impactPosition);
+        {
+            Rigidbody otherBody = collision.rigidbody;
+            bool involvesHeldItem = IsHeld || (otherBody != null
+                && otherBody.TryGetComponent(out ItemMotion otherItem) && otherItem.IsHeld);
+            meter.RecordImpact(impactSpeed, impactPosition, involvesHeldItem);
+        }
         Impacted?.Invoke(impactSpeed, impactPosition);
     }
 
