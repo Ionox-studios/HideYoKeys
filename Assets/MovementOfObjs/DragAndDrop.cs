@@ -46,6 +46,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
             return;
 
         ActiveDrag = this;
+        SoundMeter.Active?.PlayPickupSound();
         lastPointerPosition = eventData.position;
         contactNormals.Clear();
 

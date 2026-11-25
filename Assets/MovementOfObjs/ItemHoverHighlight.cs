@@ -10,24 +10,50 @@ public class ItemHoverHighlight : MonoBehaviour
 {
     [SerializeField, ColorUsage(false)]
     private Color hoverTint = new Color(1f, 0.85f, 0.55f);
+    [SerializeField] private AudioClip hoverClick;
 
     private readonly List<(SpriteRenderer sprite, Color originalColor)> tintedSprites = new();
     private EventSystem eventSystem;
     private InputSystemUIInputModule inputModule;
+    private AudioSource hoverAudio;
+    private GameObject hoveredItem;
     private GameObject highlightedItem;
 
     private void Awake()
     {
         eventSystem = GetComponent<EventSystem>();
         inputModule = GetComponent<InputSystemUIInputModule>();
+
+        if (hoverClick != null)
+        {
+            hoverAudio = gameObject.AddComponent<AudioSource>();
+            hoverAudio.playOnAwake = false;
+            hoverAudio.spatialBlend = 0f;
+        }
     }
 
     private void LateUpdate()
     {
-        SetHighlightedItem(GetHoveredItem());
+        GameObject hit = GetHoverHit();
+        GameObject draggable = GetDraggableItem(hit);
+        SetHighlightedItem(draggable);
+
+        GameObject target = draggable;
+        if (target == null && hit != null)
+        {
+            GameObject clickTarget = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
+            if (clickTarget != null && clickTarget.TryGetComponent(out ClickToOpen clickToOpen) && clickToOpen.isActiveAndEnabled)
+                target = clickTarget;
+        }
+
+        if (ReferenceEquals(hoveredItem, target)) return;
+        hoveredItem = target;
+
+        if (target != null && hoverAudio != null && hoverClick != null)
+            hoverAudio.PlayOneShot(hoverClick);
     }
 
-    private GameObject GetHoveredItem()
+    private GameObject GetHoverHit()
     {
         Mouse mouse = Mouse.current;
         if (mouse == null || !Application.isFocused || Cursor.lockState == CursorLockMode.Locked
@@ -37,11 +63,16 @@ public class ItemHoverHighlight : MonoBehaviour
             return null;
         }
 
-        // Use the same camera hit and pointer-down handler as the actual grab.
+        // Use the same camera hit as the interaction handlers.
         RaycastResult hit = inputModule.GetLastRaycastResult(mouse.deviceId);
-        if (!hit.isValid || !(hit.module is PhysicsRaycaster)) return null;
+        return hit.isValid && hit.module is PhysicsRaycaster ? hit.gameObject : null;
+    }
 
-        GameObject target = ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit.gameObject);
+    private static GameObject GetDraggableItem(GameObject hit)
+    {
+        if (hit == null) return null;
+
+        GameObject target = ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit);
         if (target == null || !target.TryGetComponent(out DragAndDropEvents drag) || !drag.isActiveAndEnabled
             || !target.TryGetComponent(out ItemMotion motion) || !motion.isActiveAndEnabled || motion.IsHeld)
         {
@@ -73,5 +104,9 @@ public class ItemHoverHighlight : MonoBehaviour
         }
     }
 
-    private void OnDisable() => SetHighlightedItem(null);
+    private void OnDisable()
+    {
+        hoveredItem = null;
+        SetHighlightedItem(null);
+    }
 }

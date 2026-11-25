@@ -27365,6 +27365,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemHoverHighlight
   hoverTint: {r: 1, g: 0.85, b: 0.55, a: 1}
+  hoverClick: {fileID: 8300000, guid: 1da9a5c7b650e3b45a2e7f19a669dc51, type: 3}
 --- !u!1 &1599268329 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7085019219336179344, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
@@ -35003,6 +35004,8 @@ MonoBehaviour:
   dropImpactClip: {fileID: 8300000, guid: 94b54eb4f82eeb14baa534d78116db09, type: 3}
   heldImpactClip: {fileID: 8300000, guid: e3270863bece48d4392cba81d52b4c04, type: 3}
   boundaryImpactClip: {fileID: 8300000, guid: 842676c674a671347bbc885aaff70d45, type: 3}
+  pickupClick: {fileID: 8300000, guid: 7ee4dc77e8a74b4796b4dbb7bc87ecb1, type: 3}
+  openableClip: {fileID: 8300000, guid: 3402284069e147ab8e56d38035d85b3a, type: 3}
   boundaryWaveColor: {r: 0.16, g: 0.65, b: 1, a: 1}
 --- !u!114 &2147400500
 MonoBehaviour:
