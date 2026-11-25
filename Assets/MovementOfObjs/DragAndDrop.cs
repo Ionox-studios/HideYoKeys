@@ -16,8 +16,10 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     private readonly List<Vector3> contactNormals = new();
     
     [SerializeField] private float collisionGap = 10f;
+    [SerializeField, TextArea] private string itemDescription;
 
     public static DragAndDropEvents ActiveDrag { get; private set; }
+    internal static event System.Action<string> NoteRequested;
 
     private Vector2 lastPointerPosition;
     private GameCursor gameCursor;
@@ -47,6 +49,9 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
         ActiveDrag = this;
         SoundMeter.Active?.PlayPickupSound();
+        if (!string.IsNullOrEmpty(itemDescription))
+            NoteRequested?.Invoke(itemDescription);
+
         lastPointerPosition = eventData.position;
         contactNormals.Clear();
 
@@ -75,10 +80,12 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     {
         if (!itemMotion.IsHeld) return;
         if (gameCursor != null && eventData.button != capturedButton) return;
-        FinishDrag(true);
+        ReleaseDrag();
     }
 
     public void CancelDrag() => FinishDrag(false);
+
+    internal void ReleaseDrag() => FinishDrag(true);
 
     private void FinishDrag(bool alignMouse)
     {

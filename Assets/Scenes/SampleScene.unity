@@ -4637,6 +4637,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: If I were still alive, I would just take this quietly.
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -6640,7 +6644,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.PhysicsRaycaster
   m_EventMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 4294967291
   m_MaxRayIntersections: 0
 --- !u!1 &332341709
 GameObject:
@@ -9147,6 +9151,74 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
   m_PrefabInstance: {fileID: 495389678}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &500059359
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 500059360}
+  - component: {fileID: 500059361}
+  - component: {fileID: 500059362}
+  m_Layer: 2
+  m_Name: ProtectionZone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &500059360
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500059359}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.68, y: -6.02, z: 3.13}
+  m_LocalScale: {x: 1.4069, y: 0.65785, z: 4.0377}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2044676233}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &500059361
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500059359}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &500059362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500059359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fab3d5a579684c91a1055fa8833260c8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProtectionZone
+  throwSpeed: 6
+  upwardSpeed: 2.5
 --- !u!1 &509090968
 GameObject:
   m_ObjectHideFlags: 0
@@ -9654,6 +9726,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: Who names their cat "Ghostie"? And where is that cat?
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -13403,6 +13479,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDrop
   collisionGap: 10
+  itemDescription: 
 --- !u!54 &774712971
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -20587,6 +20664,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDropEvents
   collisionGap: 10
+  itemDescription: 
 --- !u!65 &1134723294
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21293,6 +21371,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: She has great taste in rings. Why did she leave it behind?
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -23157,6 +23239,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: This looks awfully familiar.
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -23545,6 +23631,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDropEvents
   collisionGap: 10
+  itemDescription: 
 --- !u!65 &1259547543
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -24539,6 +24626,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDropEvents
   collisionGap: 10
+  itemDescription: 
 --- !u!65 &1327504111
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -26572,6 +26660,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDropEvents
   collisionGap: 10
+  itemDescription: 
 --- !u!65 &1412703052
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -27493,6 +27582,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: They must really be into this cat stuff! I wonder what it opens.
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -28840,6 +28933,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: She should buy a better phone cover.
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -30099,6 +30196,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: Mr. and Mrs. ... Divorce papers? Oh no!
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -30329,6 +30430,10 @@ PrefabInstance:
       propertyPath: shadowPrefab
       value: 
       objectReference: {fileID: 1168458692}
+    - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: itemDescription
+      value: So that's his name.. It makes me feel happy and incredibly angry!
+      objectReference: {fileID: 0}
     - target: {fileID: 5522710785348254414, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.2
@@ -33777,6 +33882,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDropEvents
   collisionGap: 10
+  itemDescription: 
 --- !u!65 &1809530054
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -35086,6 +35192,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDropEvents
   collisionGap: 10
+  itemDescription: 
 --- !u!65 &1870882589
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -37722,6 +37829,7 @@ Transform:
   - {fileID: 76849585}
   - {fileID: 175828484}
   - {fileID: 7100000000000000013}
+  - {fileID: 500059360}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2045458895
@@ -38432,6 +38540,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDropEvents
   collisionGap: 10
+  itemDescription: 
 --- !u!65 &2084314678
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -39523,6 +39632,7 @@ GameObject:
   - component: {fileID: 2147400302}
   - component: {fileID: 2147400303}
   - component: {fileID: 2147410000}
+  - component: {fileID: 2147410120}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -41337,6 +41447,21 @@ MonoBehaviour:
   m_EffectColor: {r: 0.105, g: 0.05, b: 0.065, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
+--- !u!114 &2147410120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147400300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f9deccbcd1450fad4c35ed27c23e18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDescriptionNote
+  nightClock: {fileID: 440042772}
+  descriptionFont: {fileID: 12800000, guid: 8c13a0b8456949f18821645ac65123e9, type: 3}
+  displaySeconds: 6
 --- !u!1 &2147444121
 GameObject:
   m_ObjectHideFlags: 0
