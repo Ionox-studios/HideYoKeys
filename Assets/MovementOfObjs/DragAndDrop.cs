@@ -20,6 +20,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     public static DragAndDropEvents ActiveDrag { get; private set; }
     internal static event System.Action<string> NoteRequested;
+    internal static event System.Action<DragAndDropEvents> ItemGrabbed;
 
     private Vector2 lastPointerPosition;
     private GameCursor gameCursor;
@@ -51,6 +52,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         SoundMeter.Active?.PlayPickupSound();
         if (!string.IsNullOrEmpty(itemDescription))
             NoteRequested?.Invoke(itemDescription);
+        ItemGrabbed?.Invoke(this);
 
         lastPointerPosition = eventData.position;
         contactNormals.Clear();

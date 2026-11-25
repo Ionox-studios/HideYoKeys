@@ -48,6 +48,7 @@ public class IntroSequence : MonoBehaviour
     private TMP_Text prompt;
     private TMP_FontAsset herFace;
     private TMP_FontAsset hisFace;
+    internal TMP_FontAsset HerFace => herFace;
     internal TMP_FontAsset HisFace => hisFace;
     private Screen screen;
     private int page;

@@ -8,13 +8,18 @@ public class ItemDescriptionNote : MonoBehaviour
     [SerializeField, Min(1f)] private float displaySeconds = 6f;
 
     private GameObject note;
+    private RectTransform panel;
+    private Image backingImage;
+    private Image paperImage;
     private Text description;
     private float hideAt;
+    private string storyMessage;
+    private bool showingStory;
 
     private void Awake()
     {
         var bottomRight = new Vector2(1f, 0f);
-        RectTransform panel = OverlayLayout.CreateRegion("Item description note", transform, bottomRight, bottomRight);
+        panel = OverlayLayout.CreateRegion("Item description note", transform, bottomRight, bottomRight);
         panel.pivot = bottomRight;
         panel.anchoredPosition = new Vector2(-79f, 421f);
         panel.sizeDelta = new Vector2(208f, 202f);
@@ -22,12 +27,12 @@ public class ItemDescriptionNote : MonoBehaviour
 
         RectTransform backing = OverlayLayout.CreateRegion("Paper backing", panel, Vector2.zero, Vector2.one);
         backing.anchoredPosition = new Vector2(6f, -8f);
-        Image backingImage = backing.gameObject.AddComponent<Image>();
+        backingImage = backing.gameObject.AddComponent<Image>();
         backingImage.color = new Color32(216, 163, 17, 255);
         backingImage.raycastTarget = false;
 
         RectTransform paper = OverlayLayout.CreateRegion("Paper", panel, Vector2.zero, Vector2.one);
-        Image paperImage = paper.gameObject.AddComponent<Image>();
+        paperImage = paper.gameObject.AddComponent<Image>();
         paperImage.color = new Color32(255, 233, 0, 255);
         paperImage.raycastTarget = false;
 
@@ -51,21 +56,32 @@ public class ItemDescriptionNote : MonoBehaviour
     {
         DragAndDropEvents.NoteRequested += Show;
         ProtectionZone.ItemRejected += Show;
+        nightClock.NightStarted += ShowStoryMessage;
         nightClock.NightEnded += Hide;
+        ShowStoryMessage();
     }
 
     private void OnDisable()
     {
         DragAndDropEvents.NoteRequested -= Show;
         ProtectionZone.ItemRejected -= Show;
+        nightClock.NightStarted -= ShowStoryMessage;
         nightClock.NightEnded -= Hide;
         Hide();
     }
 
     private void Update()
     {
-        if (note.activeSelf && Time.unscaledTime >= hideAt)
+        if (!note.activeSelf)
+            return;
+
+        if (showingStory)
+            panel.localScale = Vector3.one * (1f + 0.035f * Mathf.Sin(Time.unscaledTime * 5f));
+        else if (Time.unscaledTime >= hideAt)
+        {
             Hide();
+            ShowStoryMessage();
+        }
     }
 
     private void Show(string message)
@@ -73,8 +89,30 @@ public class ItemDescriptionNote : MonoBehaviour
         if (!nightClock.IsPlayingNight)
             return;
 
+        showingStory = false;
+        panel.localScale = Vector3.one;
+        backingImage.color = new Color32(216, 163, 17, 255);
+        paperImage.color = new Color32(255, 233, 0, 255);
         description.text = message;
         hideAt = Time.unscaledTime + displaySeconds;
+        note.SetActive(true);
+    }
+
+    internal void SetStoryMessage(string message)
+    {
+        storyMessage = message;
+        ShowStoryMessage();
+    }
+
+    private void ShowStoryMessage()
+    {
+        if (storyMessage == null || !nightClock.IsPlayingNight)
+            return;
+
+        showingStory = true;
+        backingImage.color = new Color32(138, 18, 31, 255);
+        paperImage.color = new Color32(244, 65, 74, 255);
+        description.text = storyMessage;
         note.SetActive(true);
     }
 

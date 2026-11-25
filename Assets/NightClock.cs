@@ -30,6 +30,8 @@ public class NightClock : MonoBehaviour
 
     private TextMeshProUGUI clockText;
     private int startMinute;
+    private int currentStartMinute;
+    private int endMinute;
     private int nightMinutes;
     private float elapsedSeconds;
     private bool isRunning;
@@ -63,13 +65,8 @@ public class NightClock : MonoBehaviour
         }
 
         startMinute = (int)start.TotalMinutes;
-        nightMinutes = (int)(end - start).TotalMinutes;
-        if (nightMinutes < 0)
-        {
-            nightMinutes += MinutesPerDay;
-        }
-
-        DisplayTime(startMinute);
+        endMinute = (int)end.TotalMinutes;
+        ResetTime(startMinute);
     }
 
     private void Update()
@@ -81,7 +78,7 @@ public class NightClock : MonoBehaviour
 
         elapsedSeconds += Time.deltaTime;
         float progress = Mathf.Clamp01(elapsedSeconds / Mathf.Max(1f, nightDurationSeconds));
-        DisplayTime(startMinute + Mathf.FloorToInt(progress * nightMinutes));
+        DisplayTime(currentStartMinute + Mathf.FloorToInt(progress * nightMinutes));
 
         if (progress >= 1f)
             EndNight();
@@ -94,15 +91,24 @@ public class NightClock : MonoBehaviour
             return;
         }
 
-        elapsedSeconds = 0f;
+        ResetTime(startMinute);
         WokeFromSound = false;
-        DisplayTime(startMinute);
         isRunning = true;
         if (nightMusic != null)
         {
             nightMusic.Play();
         }
         NightStarted?.Invoke();
+    }
+
+    internal void RestartFromMidnight() => ResetTime(0);
+
+    private void ResetTime(int minute)
+    {
+        elapsedSeconds = 0f;
+        currentStartMinute = minute;
+        nightMinutes = (endMinute - minute + MinutesPerDay) % MinutesPerDay;
+        DisplayTime(minute);
     }
 
     public void EndNight() => FinishNight(false);
