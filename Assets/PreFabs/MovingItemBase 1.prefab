@@ -336,8 +336,8 @@ MonoBehaviour:
   nearSize: 0.5
   farSize: 1.5
   fadeHeight: 5
-  nearOpacity: 0.5
-  farOpacity: 0.05
+  nearOpacity: 1
+  farOpacity: 0.95
 --- !u!153 &6739720406791202473
 ConfigurableJoint:
   m_ObjectHideFlags: 0
