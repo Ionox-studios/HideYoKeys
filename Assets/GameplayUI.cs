@@ -25,6 +25,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private NightClock nightClock;
     [Tooltip("Defaults to the TextMeshPro UI label under this panel.")]
     [SerializeField] private TMP_Text overlayText;
+    [SerializeField] private IntroSequence intro;
     [SerializeField, TextArea] private string startingMessage = "Move stuff";
 
     [Tooltip("Uses the ending with the highest minimum item score reached.")]
@@ -76,7 +77,15 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
         if (phase == DayPhase.Introduction)
         {
-            ShowOverlay($"Day {Day}\n{startingMessage}\n\nClick to start");
+            if (intro != null)
+            {
+                ShowOverlay(string.Empty);
+                intro.Play(overlayText.font);
+            }
+            else
+            {
+                ShowOverlay($"Day {Day}\n{startingMessage}\n\nClick to start");
+            }
         }
         else if (phase == DayPhase.Morning)
         {
@@ -98,6 +107,11 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     {
         if (phase == DayPhase.Night || !overlay.blocksRaycasts || !nightClock.isActiveAndEnabled
             || eventData.button != PointerEventData.InputButton.Left)
+        {
+            return;
+        }
+
+        if (phase == DayPhase.Introduction && intro != null && !intro.Advance())
         {
             return;
         }
@@ -164,6 +178,11 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
     public void HideOverlay()
     {
+        if (intro != null)
+        {
+            intro.Hide();
+        }
+
         overlay.alpha = 0f;
         overlay.blocksRaycasts = false;
         hideAt = float.PositiveInfinity;

@@ -9431,6 +9431,7 @@ GameObject:
   - component: {fileID: 537550543}
   - component: {fileID: 537550542}
   - component: {fileID: 537550544}
+  - component: {fileID: 537550545}
   m_Layer: 5
   m_Name: INtroAndClosingUI
   m_TagString: Untagged
@@ -9510,7 +9511,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameplayUI
   nightClock: {fileID: 440042772}
   overlayText: {fileID: 972481389}
-  startingMessage: You are a ghost for some reason. Haunt the fuck out of this dude. You have till 6am
+  intro: {fileID: 537550545}
   suspicionThresholds:
   - minimumScore: 0
     message: Must be the Wind
@@ -9553,6 +9554,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayReset
   returnPercentage: 50
   minimumDisplacement: 0.25
+--- !u!114 &537550545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537550538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5364efc49dba4054a01732c4bfa6a018, type: 3}
+  m_Name: ''
+  m_EditorClassIdentifier: Assembly-CSharp::IntroSequence
+  herFont: {fileID: 12800000, guid: 8c13a0b8456949f18821645ac65123e9, type: 3}
+  hisFont: {fileID: 12800000, guid: 3322a395306f408884eb980ff692d27f, type: 3}
 --- !u!1001 &537674987
 PrefabInstance:
   m_ObjectHideFlags: 0
