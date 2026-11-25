@@ -13,6 +13,9 @@ public class DayReset : MonoBehaviour
     [Tooltip("Minimum distance from the original position, in Unity units, to count as displaced.")]
     private float minimumDisplacement = 0.25f;
 
+    [SerializeField] private GameObject mainKeys;
+    [SerializeField] private List<Transform> keyStartPoints = new();
+
     private struct ItemOrigin
     {
         public DragAndDropEvents item;
@@ -24,24 +27,41 @@ public class DayReset : MonoBehaviour
     private readonly List<ItemOrigin> origins = new();
     private readonly List<ItemOrigin> displaced = new();
     private DrawerContents[] drawers;
+    private ItemOrigin keysOrigin;
 
     private void Start()
     {
         drawers = FindObjectsByType<DrawerContents>();
+        keyStartPoints.RemoveAll(point => point == null);
         foreach (DragAndDropEvents item in FindObjectsByType<DragAndDropEvents>())
         {
             if (item.gameObject.scene != gameObject.scene)
                 continue;
 
             Rigidbody body = item.GetComponent<Rigidbody>();
-            origins.Add(new ItemOrigin
+            var origin = new ItemOrigin
             {
                 item = item,
                 body = body,
                 position = GetOpenPosition(item),
                 rotation = body != null ? body.rotation : item.transform.rotation
-            });
+            };
+
+            if (item.gameObject == mainKeys && keyStartPoints.Count > 0)
+                keysOrigin = origin;
+            else
+                origins.Add(origin);
         }
+    }
+
+    public void PlaceKeysForDay()
+    {
+        if (keysOrigin.item == null)
+            return;
+
+        var spawn = keysOrigin;
+        spawn.position = keyStartPoints[Random.Range(0, keyStartPoints.Count)].position;
+        MoveItem(spawn);
     }
 
     public void ReturnMovedItems()
@@ -87,6 +107,18 @@ public class DayReset : MonoBehaviour
 
     private void RestoreItem(ItemOrigin origin)
     {
+        MoveItem(origin);
+
+        foreach (DrawerContents drawer in drawers)
+        {
+            if (drawer != null && drawer.gameObject.scene == origin.item.gameObject.scene
+                && drawer.TryStoreReturnedItem(origin.item, origin.position))
+                break;
+        }
+    }
+
+    private void MoveItem(ItemOrigin origin)
+    {
         foreach (DrawerContents drawer in drawers)
         {
             if (drawer != null)
@@ -105,12 +137,5 @@ public class DayReset : MonoBehaviour
             origin.body.rotation = origin.rotation;
         }
         origin.item.transform.SetPositionAndRotation(origin.position, origin.rotation);
-
-        foreach (DrawerContents drawer in drawers)
-        {
-            if (drawer != null && drawer.gameObject.scene == origin.item.gameObject.scene
-                && drawer.TryStoreReturnedItem(origin.item, origin.position))
-                break;
-        }
     }
 }

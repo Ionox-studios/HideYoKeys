@@ -41,7 +41,8 @@ public class ItemScore : MonoBehaviour
     private float nextVisibilityCheck;
 
     // An interpolated transform can still show the previous pose just after an overnight return.
-    private Vector3 ScoringPosition => body != null ? body.position : transform.position;
+    internal Vector3 ScoringPosition => body != null ? body.position : transform.position;
+    internal ScoreZone CurrentRoom => ScoreZone.FindRoom(ScoringPosition);
 
     private void Start()
     {
@@ -66,7 +67,7 @@ public class ItemScore : MonoBehaviour
 
         hasDayStart = true;
         dayStartPosition = ScoringPosition;
-        dayStartRoom = FindRoom(dayStartPosition);
+        dayStartRoom = ScoreZone.FindRoom(dayStartPosition);
         dayStartZones.Clear();
         foreach (ScoreZone zone in ScoreZone.ActiveZones)
         {
@@ -127,7 +128,7 @@ public class ItemScore : MonoBehaviour
 
     private void UpdateDistancePoints(Vector3 position)
     {
-        ScoreZone currentRoom = FindRoom(position);
+        ScoreZone currentRoom = ScoreZone.FindRoom(position);
 
         if (dayStartRoom != null
             && currentRoom != null
@@ -146,20 +147,6 @@ public class ItemScore : MonoBehaviour
         distancePoints = Mathf.RoundToInt(
             fraction * maximumDistancePoints
         );
-    }
-
-    private static ScoreZone FindRoom(Vector3 position)
-    {
-        foreach (ScoreZone zone in ScoreZone.ActiveZones)
-        {
-            if (zone.zoneType == ScoreZone.ZoneType.Room
-                && zone.Contains(position))
-            {
-                return zone;
-            }
-        }
-
-        return null;
     }
 
     private void UpdateZonePoints(Vector3 position)
@@ -186,21 +173,30 @@ public class ItemScore : MonoBehaviour
         }
     }
 
-    private bool CheckHidden()
+    internal bool CheckHidden(Camera camera = null, Transform viewpoint = null)
     {
-        if (scoringCamera == null || itemRenderer == null)
+        if (camera == null)
+        {
+            camera = scoringCamera;
+        }
+
+        if (camera == null || itemRenderer == null)
         {
             return false;
         }
 
         Bounds bounds = itemRenderer.bounds;
+        // Use the room's camera position without moving the gameplay camera.
+        Vector3 cameraOffset = viewpoint != null
+            ? viewpoint.position - camera.transform.position
+            : Vector3.zero;
 
         // Check the center and four points toward the edges.
         Vector3 horizontal =
-            scoringCamera.transform.right;
+            camera.transform.right;
 
         Vector3 vertical =
-            scoringCamera.transform.up;
+            camera.transform.up;
 
         Vector3 extents = bounds.extents;
 
@@ -219,27 +215,27 @@ public class ItemScore : MonoBehaviour
 
         bool anyPointOnScreen = false;
 
-        if (PointCanBeReached(bounds.center, ref anyPointOnScreen))
+        if (PointCanBeReached(bounds.center, camera, cameraOffset, ref anyPointOnScreen))
         {
             return false;
         }
 
-        if (PointCanBeReached(bounds.center + right, ref anyPointOnScreen))
+        if (PointCanBeReached(bounds.center + right, camera, cameraOffset, ref anyPointOnScreen))
         {
             return false;
         }
 
-        if (PointCanBeReached(bounds.center - right, ref anyPointOnScreen))
+        if (PointCanBeReached(bounds.center - right, camera, cameraOffset, ref anyPointOnScreen))
         {
             return false;
         }
 
-        if (PointCanBeReached(bounds.center + up, ref anyPointOnScreen))
+        if (PointCanBeReached(bounds.center + up, camera, cameraOffset, ref anyPointOnScreen))
         {
             return false;
         }
 
-        if (PointCanBeReached(bounds.center - up, ref anyPointOnScreen))
+        if (PointCanBeReached(bounds.center - up, camera, cameraOffset, ref anyPointOnScreen))
         {
             return false;
         }
@@ -250,13 +246,15 @@ public class ItemScore : MonoBehaviour
 
     private bool PointCanBeReached(
         Vector3 point,
+        Camera camera,
+        Vector3 cameraOffset,
         ref bool anyPointOnScreen)
     {
         Vector3 viewport =
-            scoringCamera.WorldToViewportPoint(point);
+            camera.WorldToViewportPoint(point - cameraOffset);
 
-        if (viewport.z <= scoringCamera.nearClipPlane
-            || viewport.z >= scoringCamera.farClipPlane
+        if (viewport.z <= camera.nearClipPlane
+            || viewport.z >= camera.farClipPlane
             || viewport.x < 0f
             || viewport.x > 1f
             || viewport.y < 0f
@@ -268,9 +266,10 @@ public class ItemScore : MonoBehaviour
         anyPointOnScreen = true;
 
         // ViewportPointToRay also handles an orthographic camera.
-        Ray ray = scoringCamera.ViewportPointToRay(
+        Ray ray = camera.ViewportPointToRay(
             new Vector3(viewport.x, viewport.y, 0f)
         );
+        ray.origin += cameraOffset;
 
         float distance = Vector3.Distance(ray.origin, point);
 

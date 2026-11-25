@@ -156,7 +156,7 @@ public class SoundMeter : MonoBehaviour
         PlaySoundWave(position);
 
         if (CurrentPoints <= 0f)
-            nightClock.EndNight();
+            nightClock.WakeFromSound();
     }
 
     private void PlaySoundWave(Vector3 position, Color? color = null)

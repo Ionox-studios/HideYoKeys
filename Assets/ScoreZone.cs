@@ -34,6 +34,17 @@ public class ScoreZone : MonoBehaviour
         ActiveZones.Remove(this);
     }
 
+    internal static ScoreZone FindRoom(Vector3 position)
+    {
+        foreach (ScoreZone zone in ActiveZones)
+        {
+            if (zone.zoneType == ZoneType.Room && zone.Contains(position))
+                return zone;
+        }
+
+        return null;
+    }
+
     public bool Contains(Vector3 worldPosition)
     {
         Vector3 localPosition =

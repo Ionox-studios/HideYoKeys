@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static OverlayLayout;
 
 public class IntroSequence : MonoBehaviour
 {
@@ -47,6 +48,7 @@ public class IntroSequence : MonoBehaviour
     private TMP_Text prompt;
     private TMP_FontAsset herFace;
     private TMP_FontAsset hisFace;
+    internal TMP_FontAsset HisFace => hisFace;
     private Screen screen;
     private int page;
     private bool storyRevealed;
@@ -163,31 +165,6 @@ public class IntroSequence : MonoBehaviour
         content.alpha = 1f;
     }
 
-    private static RectTransform CreateRegion(string name, Transform parent, Vector2 min, Vector2 max)
-    {
-        RectTransform rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false);
-        rect.anchorMin = min;
-        rect.anchorMax = max;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-        return rect;
-    }
-
-    private static TMP_Text CreateLabel(string name, Transform parent, Vector2 min, Vector2 max,
-        TMP_FontAsset font, Color32 color, float maxSize, TextAlignmentOptions alignment)
-    {
-        var label = CreateRegion(name, parent, min, max).gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = font;
-        label.color = color;
-        label.raycastTarget = false;
-        label.alignment = alignment;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 12f;
-        label.fontSizeMax = maxSize;
-        return label;
-    }
-
     private static TMP_FontAsset CreateFace(Font font, TMP_FontAsset fallback)
     {
         if (font == null)
@@ -206,4 +183,33 @@ public class IntroSequence : MonoBehaviour
         if (hisFace != null)
             Destroy(hisFace);
     }
+}
+
+internal static class OverlayLayout
+{
+    internal static RectTransform CreateRegion(string name, Transform parent, Vector2 min, Vector2 max)
+    {
+        RectTransform rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return rect;
+    }
+
+    internal static TMP_Text CreateLabel(string name, Transform parent, Vector2 min, Vector2 max,
+        TMP_FontAsset font, Color32 color, float maxSize, TextAlignmentOptions alignment)
+    {
+        var label = CreateRegion(name, parent, min, max).gameObject.AddComponent<TextMeshProUGUI>();
+        label.font = font;
+        label.color = color;
+        label.raycastTarget = false;
+        label.alignment = alignment;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 12f;
+        label.fontSizeMax = maxSize;
+        return label;
+    }
+
 }

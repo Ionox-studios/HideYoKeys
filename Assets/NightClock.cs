@@ -26,6 +26,7 @@ public class NightClock : MonoBehaviour
     public event Action NightEnded;
     public bool IsPaused { get; set; }
     public bool IsPlayingNight => isActiveAndEnabled && isRunning && !IsPaused;
+    public bool WokeFromSound { get; private set; }
 
     private TextMeshProUGUI clockText;
     private int startMinute;
@@ -94,6 +95,7 @@ public class NightClock : MonoBehaviour
         }
 
         elapsedSeconds = 0f;
+        WokeFromSound = false;
         DisplayTime(startMinute);
         isRunning = true;
         if (nightMusic != null)
@@ -103,12 +105,17 @@ public class NightClock : MonoBehaviour
         NightStarted?.Invoke();
     }
 
-    public void EndNight()
+    public void EndNight() => FinishNight(false);
+
+    internal void WakeFromSound() => FinishNight(true);
+
+    private void FinishNight(bool wokeFromSound)
     {
         if (!isRunning)
             return;
 
         isRunning = false;
+        WokeFromSound = wokeFromSound;
         if (nightMusic != null)
             nightMusic.Stop();
 

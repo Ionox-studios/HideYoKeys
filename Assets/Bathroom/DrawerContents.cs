@@ -50,6 +50,15 @@ public class DrawerContents : MonoBehaviour
         return item != null;
     }
 
+    internal bool TryGetInteriorPosition(DragAndDropEvents drag, Vector3 position, out Vector3 interiorPosition)
+    {
+        if (!isOpen)
+            return TryGetStoredOpenPosition(drag, out interiorPosition);
+
+        interiorPosition = position;
+        return openInteriorZone != null && PivotIsInside(position);
+    }
+
     public void ReleaseItem(DragAndDropEvents drag)
     {
         CapturedItem item = contents.Find(item => item.drag == drag);
