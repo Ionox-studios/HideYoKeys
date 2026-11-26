@@ -56,7 +56,7 @@ public class MorningRecap : MonoBehaviour
     [Header("Final score dialogue and notice")]
     [SerializeField] private ScoreReaction[] scoreReactions =
     {
-        new() { minimumScore = 250, line = "I am starting to feel like she's done finally." },
+        new() { minimumScore = 250, line = "I am starting to feel like she's gone finally." },
         new() { minimumScore = 500, noticeIncrease = 1, line = "How drunk was I last night? I made such a mess." },
         new() { minimumScore = 1000, noticeIncrease = 2, line = "Holy shit, something is very wrong." }
     };

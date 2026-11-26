@@ -9644,7 +9644,7 @@ MonoBehaviour:
   scoreReactions:
   - minimumScore: 250
     noticeIncrease: 0
-    line: I am starting to feel like she's done finally.
+    line: I am starting to feel like she's gone finally.
   - minimumScore: 500
     noticeIncrease: 1
     line: How drunk was I last night? I made such a mess.
