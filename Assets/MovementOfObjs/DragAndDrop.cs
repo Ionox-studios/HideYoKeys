@@ -19,6 +19,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     [SerializeField, TextArea] private string itemDescription;
 
     public static DragAndDropEvents ActiveDrag { get; private set; }
+    internal Camera DragCamera => cam;
     internal static event System.Action<string> NoteRequested;
     internal static event System.Action<DragAndDropEvents> ItemGrabbed;
 
