@@ -22,6 +22,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     private CanvasGroup overlay;
     private DayReset dayReset;
     private MorningRecap morningRecap;
+    private OfficeEnding officeEnding;
     private float hideAt;
     private DayPhase phase;
     private bool showMorningResult;
@@ -31,6 +32,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         overlay = GetComponent<CanvasGroup>();
         dayReset = GetComponent<DayReset>();
         morningRecap = GetComponent<MorningRecap>();
+        officeEnding = GetComponent<OfficeEnding>();
         HideOverlay();
     }
 
@@ -166,6 +168,9 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
     private void QueueMorningResult()
     {
+        if (officeEnding != null && officeEnding.isActiveAndEnabled && officeEnding.TryShowFinalNightEnding())
+            return;
+
         DragAndDropEvents.ActiveDrag?.CancelDrag();
         showMorningResult = true;
     }

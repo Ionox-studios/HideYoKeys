@@ -9219,6 +9219,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProtectionZone
   throwSpeed: 6
   upwardSpeed: 2.5
+  officeEnding: {fileID: 2147500000}
 --- !u!1 &509090968
 GameObject:
   m_ObjectHideFlags: 0
@@ -19229,7 +19230,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.12, g: 0.05, b: 0.2, a: 1}
+  m_BackGroundColor: {r: 0.09803922, g: 0.015686275, b: 0.32156864, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -37123,6 +37124,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7000000003993650721}
+    - targetCorrespondingSourceObject: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2147500030}
   m_SourcePrefab: {fileID: 100100000, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
 --- !u!4 &1996825361 stripped
 Transform:
@@ -57097,6 +57101,7 @@ MonoBehaviour:
   nightClock: {fileID: 440042772}
   note: {fileID: 2147410120}
   officeDoor: {fileID: 2147500009}
+  bedroomPhone: {fileID: 2147500030}
   keyObjects:
   - {fileID: 2147500020}
   - {fileID: 2147500021}
@@ -57106,6 +57111,18 @@ MonoBehaviour:
   - {fileID: 2147500025}
   - {fileID: 2147500026}
   - {fileID: 2147500027}
+--- !u!114 &2147500030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7000000003993650720}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d63dfb3b4fad43a3ba8ca083cb689401, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EndingPhone
 --- !u!114 &2147500024 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}

@@ -19,6 +19,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     [SerializeField, TextArea] private string itemDescription;
 
     public static DragAndDropEvents ActiveDrag { get; private set; }
+    internal int LastDropFrame { get; private set; } = -1;
     internal Camera DragCamera => cam;
     internal static event System.Action<string> NoteRequested;
     internal static event System.Action<DragAndDropEvents> ItemGrabbed;
@@ -50,6 +51,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
             return;
 
         ActiveDrag = this;
+        LastDropFrame = -1;
         SoundMeter.Active?.PlayPickupSound();
         if (!string.IsNullOrEmpty(itemDescription))
             NoteRequested?.Invoke(itemDescription);
@@ -83,6 +85,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     {
         if (!itemMotion.IsHeld) return;
         if (gameCursor != null && eventData.button != capturedButton) return;
+        LastDropFrame = Time.frameCount;
         ReleaseDrag();
     }
 

@@ -5,6 +5,9 @@ using UnityEngine.SceneManagement;
 
 public sealed class MainMenu : MonoBehaviour
 {
+    private const string MenuScene = "Assets/Scenes/MainMenu.unity";
+    private static bool showCreditsOnLoad;
+
     [SerializeField] private string gameplayScene = "Assets/Scenes/SampleScene.unity";
     [SerializeField] private GameObject menuArtwork;
     [SerializeField] private GameObject creditsOverlay;
@@ -12,6 +15,29 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] private EventSystem eventSystem;
 
     private AsyncOperation gameplayLoad;
+
+    private void Start()
+    {
+        if (showCreditsOnLoad)
+        {
+            showCreditsOnLoad = false;
+            OpenCredits();
+        }
+    }
+
+    internal static bool ReturnToCredits()
+    {
+        int buildIndex = SceneUtility.GetBuildIndexByScenePath(MenuScene);
+        if (buildIndex < 0)
+        {
+            Debug.LogError($"The main menu is missing from the build scene list: {MenuScene}");
+            return false;
+        }
+
+        showCreditsOnLoad = true;
+        SceneManager.LoadSceneAsync(buildIndex);
+        return true;
+    }
 
     private void Update()
     {

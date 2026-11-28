@@ -7,6 +7,7 @@ public class ProtectionZone : MonoBehaviour
 
     [SerializeField, Min(0.1f)] private float throwSpeed = 6f;
     [SerializeField, Min(0f)] private float upwardSpeed = 2.5f;
+    [SerializeField] private OfficeEnding officeEnding;
 
     internal static event System.Action<string> ItemRejected;
 
@@ -28,6 +29,13 @@ public class ProtectionZone : MonoBehaviour
 
         DragAndDropEvents drag = DragAndDropEvents.ActiveDrag;
         bool isDragged = drag != null && drag.gameObject == body.gameObject;
+        if (officeEnding != null && officeEnding.ProtectionLifted)
+        {
+            if (!isDragged && body.TryGetComponent(out DragAndDropEvents droppedItem))
+                officeEnding.CheckRevengeDrop(droppedItem);
+            return;
+        }
+
         if (!isDragged && (heldOnly || !body.TryGetComponent<ItemMotion>(out _)))
             return;
 

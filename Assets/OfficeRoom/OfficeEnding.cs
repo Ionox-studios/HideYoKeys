@@ -8,6 +8,9 @@ using UnityEngine.UI;
 public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 {
     private const string DoorMessage = "Something is wrong. I'm remembering. The door in the office.";
+    private const string Revenge = "Revenge....\nFreedom....\nIt's finally over";
+    private const string Justice = "Called the cops.\nJustice.\nFinally Free\nIt's over.";
+    private const string FreshStart = "The door was open.\nI need to leave.\nSomething is wrong.\nA fresh start yea.";
     private const string Memory = "Oh god down here is that.... my body.\n"
         + "I remember everything.\n"
         + "He... killed me.\n\n"
@@ -19,16 +22,23 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     [SerializeField] private NightClock nightClock;
     [SerializeField] private ItemDescriptionNote note;
     [SerializeField] private ClickToOpen officeDoor;
+    [SerializeField] private EndingPhone bedroomPhone;
     [SerializeField] private DragAndDropEvents[] keyObjects;
 
     private readonly HashSet<DragAndDropEvents> undiscovered = new();
     private GameplayUI gameplayUI;
+    private IntroSequence intro;
     private GameObject blackout;
-    private TMP_Text memoryText;
+    private TMP_Text storyText;
+    private TMP_Text prompt;
+    private int finaleStartFrame = -1;
+    private bool endingShown;
+    private bool returningToCredits;
 
     private void Awake()
     {
         gameplayUI = GetComponent<GameplayUI>();
+        intro = GetComponent<IntroSequence>();
         undiscovered.UnionWith(keyObjects);
         undiscovered.Remove(null);
     }
@@ -55,23 +65,59 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         gameplayUI.ShowOverlay(string.Empty);
 
         TMP_FontAsset font = GetComponentInChildren<TMP_Text>().font;
-        TMP_FontAsset herFont = GetComponent<IntroSequence>()?.HerFace;
         RectTransform panel = OverlayLayout.CreateRegion("Office memory", transform, Vector2.zero, Vector2.one);
         blackout = panel.gameObject;
         panel.gameObject.AddComponent<Image>().color = Color.black;
-        memoryText = OverlayLayout.CreateLabel("Memory", panel, new(0.1f, 0.18f), new(0.9f, 0.84f),
-            herFont != null ? herFont : font, new Color32(255, 65, 76, 255), 46f, TextAlignmentOptions.Center);
-        memoryText.text = Memory;
+        storyText = OverlayLayout.CreateLabel("Story", panel, new(0.1f, 0.18f), new(0.9f, 0.84f),
+            intro?.HerFace ?? font, new Color32(255, 65, 76, 255), 46f, TextAlignmentOptions.Center);
+        storyText.text = Memory;
 
-        TMP_Text prompt = OverlayLayout.CreateLabel("Continue prompt", panel, new(0.1f, 0.06f), new(0.9f, 0.14f),
+        prompt = OverlayLayout.CreateLabel("Continue prompt", panel, new(0.1f, 0.06f), new(0.9f, 0.14f),
             font, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);
         prompt.text = "Click to continue";
     }
 
+    internal bool ProtectionLifted => finaleStartFrame >= 0;
+
+    internal void CheckRevengeDrop(DragAndDropEvents item)
+    {
+        if (nightClock.IsPlayingNight && item.LastDropFrame >= finaleStartFrame)
+            ShowEnding(Revenge, intro?.HerFace, new Color32(255, 65, 76, 255));
+    }
+
+    internal void CallPolice()
+    {
+        if (ProtectionLifted && nightClock.IsPlayingNight)
+            ShowEnding(Justice, intro?.HerFace, new Color32(124, 182, 255, 255));
+    }
+
+    internal bool TryShowFinalNightEnding()
+    {
+        if (!ProtectionLifted)
+            return false;
+
+        if (!endingShown)
+            ShowEnding(FreshStart, intro?.HisFace, new Color32(255, 114, 114, 255));
+        return true;
+    }
+
+    private void ShowEnding(string message, TMP_FontAsset font, Color32 color)
+    {
+        endingShown = true;
+        DragAndDropEvents.ActiveDrag?.CancelDrag();
+        gameplayUI.ShowOverlay(string.Empty);
+        nightClock.EndNight();
+        blackout.SetActive(true);
+        storyText.font = font ?? prompt.font;
+        storyText.color = color;
+        storyText.text = message;
+        prompt.text = "Click to return to credits";
+    }
+
     private void Update()
     {
-        if (blackout != null && blackout.activeSelf)
-            memoryText.alpha = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 4f);
+        if (!endingShown && blackout != null && blackout.activeSelf)
+            storyText.alpha = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 4f);
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -79,7 +125,17 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         if (blackout == null || !blackout.activeSelf || eventData.button != PointerEventData.InputButton.Left)
             return;
 
+        if (endingShown)
+        {
+            if (!returningToCredits)
+                returningToCredits = MainMenu.ReturnToCredits();
+            return;
+        }
+
         blackout.SetActive(false);
+        finaleStartFrame = Time.frameCount;
+        if (bedroomPhone != null)
+            bedroomPhone.MakeAvailable(this, GetComponent<DayReset>());
         gameplayUI.HideOverlay();
         nightClock.RestartFromMidnight();
         note.SetStoryMessage("END HIM");

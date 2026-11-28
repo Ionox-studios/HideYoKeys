@@ -94,6 +94,19 @@ public class DayReset : MonoBehaviour
             Physics.SyncTransforms();
     }
 
+    internal void ReturnItem(DragAndDropEvents item)
+    {
+        foreach (ItemOrigin origin in origins)
+        {
+            if (origin.item != item)
+                continue;
+
+            MoveItem(origin);
+            Physics.SyncTransforms();
+            return;
+        }
+    }
+
     private Vector3 GetOpenPosition(DragAndDropEvents item)
     {
         foreach (DrawerContents drawer in drawers)
