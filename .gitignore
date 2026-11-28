@@ -28,6 +28,8 @@
 # Local audio assets
 /Assets/SoundS/
 /Assets/SoundS.meta
+/Assets/Music/
+/Assets/Music.meta
 
 # Generated artifacts and their Unity metadata
 # Asset .meta files carry GUIDs and import settings and belong in Git.
