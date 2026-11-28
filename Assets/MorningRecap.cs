@@ -133,7 +133,10 @@ public class MorningRecap : MonoBehaviour
         if (foundIndex >= 0)
         {
             Physics.SyncTransforms();
-            bool inside = inDrawer || keys.CheckHidden(searchCamera, searchOrder[foundIndex].cameraPosition);
+            Transform viewpoint = searchOrder[foundIndex].cameraPosition;
+            if (viewpoint == null)
+                viewpoint = foundRoom.VisibilityViewpoint;
+            bool inside = inDrawer || keys.CheckHidden(searchCamera, viewpoint);
             keyResult = inDrawer ? keysInDrawerLine : inside ? keysInsideLine : keysOutLine;
             keyBonus = inside ? hiddenKeysBonus : 0;
             drawerBonus = inDrawer ? drawerKeysBonus : 0;

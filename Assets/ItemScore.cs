@@ -77,7 +77,8 @@ public class ItemScore : MonoBehaviour
             }
         }
 
-        startedHidden = gameObject.activeInHierarchy && CheckHidden();
+        startedHidden = gameObject.activeInHierarchy
+            && CheckHidden(scoringCamera, dayStartRoom?.VisibilityViewpoint);
         isHidden = startedHidden;
         nextVisibilityCheck = Time.time + Mathf.Max(0.1f, visibilityCheckInterval);
 
@@ -87,12 +88,13 @@ public class ItemScore : MonoBehaviour
     private void LateUpdate()
     {
         Vector3 position = ScoringPosition;
-        UpdateDistancePoints(position);
+        ScoreZone currentRoom = ScoreZone.FindRoom(position);
+        UpdateDistancePoints(position, currentRoom);
         UpdateZonePoints(position);
 
         if (!isDragging && Time.time >= nextVisibilityCheck)
         {
-            isHidden = CheckHidden();
+            isHidden = CheckHidden(scoringCamera, currentRoom?.VisibilityViewpoint);
 
             nextVisibilityCheck =
                 Time.time + Mathf.Max(0.1f, visibilityCheckInterval);
@@ -126,10 +128,8 @@ public class ItemScore : MonoBehaviour
         nextVisibilityCheck = Time.time + 1f;
     }
 
-    private void UpdateDistancePoints(Vector3 position)
+    private void UpdateDistancePoints(Vector3 position, ScoreZone currentRoom)
     {
-        ScoreZone currentRoom = ScoreZone.FindRoom(position);
-
         if (dayStartRoom != null
             && currentRoom != null
             && currentRoom != dayStartRoom)
@@ -173,7 +173,7 @@ public class ItemScore : MonoBehaviour
         }
     }
 
-    internal bool CheckHidden(Camera camera = null, Transform viewpoint = null)
+    internal bool CheckHidden(Camera camera, Transform viewpoint)
     {
         if (camera == null)
         {

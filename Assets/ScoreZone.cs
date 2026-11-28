@@ -14,6 +14,11 @@ public class ScoreZone : MonoBehaviour
     public ZoneType zoneType;
     public int bonusPoints = 25;
 
+    [SerializeField, Tooltip("Camera position used to check visibility in this room.")]
+    private Transform visibilityViewpoint;
+
+    internal Transform VisibilityViewpoint => visibilityViewpoint;
+
     public static readonly List<ScoreZone> ActiveZones =
         new List<ScoreZone>();
 
