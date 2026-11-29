@@ -309,6 +309,7 @@ MonoBehaviour:
   creditsButton: {fileID: 400}
   eventSystem: {fileID: 802}
   menuMusic: {fileID: 8300000, guid: e34a1607084a3e942a8dae5595579bba, type: 3}
+  creditsMusic: {fileID: 8300000, guid: 0545282bd2e228c47ae0d84c1cf4f31e, type: 3}
 --- !u!1 &200
 GameObject:
   m_ObjectHideFlags: 0
