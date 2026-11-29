@@ -33,22 +33,28 @@ public sealed class KeyItemPhotos : MonoBehaviour
 
     private void OnDisable() => DragAndDropEvents.ItemGrabbed -= Reveal;
 
+    internal bool IsKeyItem(GameObject item) => FindKeyItem(item) != null;
+
+    private KeyItem FindKeyItem(GameObject item)
+    {
+        foreach (KeyItem keyItem in keyItems)
+        {
+            if (keyItem.item == item)
+                return keyItem;
+        }
+
+        return null;
+    }
+
     private void Reveal(DragAndDropEvents item)
     {
         int nextSlot = discoveredItems.Count;
         if (!nightClock.IsPlayingNight || nextSlot >= photoSlots.Length)
             return;
 
-        foreach (KeyItem keyItem in keyItems)
-        {
-            if (keyItem.item != item.gameObject)
-                continue;
-
-            if (discoveredItems.Add(keyItem.item))
-                StartCoroutine(DevelopPhoto(photoSlots[nextSlot], keyItem.sprite));
-
-            return;
-        }
+        KeyItem keyItem = FindKeyItem(item.gameObject);
+        if (keyItem != null && discoveredItems.Add(keyItem.item))
+            StartCoroutine(DevelopPhoto(photoSlots[nextSlot], keyItem.sprite));
     }
 
     private static IEnumerator DevelopPhoto(PhotoSlot slot, Sprite sprite)

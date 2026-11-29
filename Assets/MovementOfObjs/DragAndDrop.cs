@@ -21,7 +21,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     public static DragAndDropEvents ActiveDrag { get; private set; }
     internal int LastDropFrame { get; private set; } = -1;
     internal Camera DragCamera => cam;
-    internal static event System.Action<string> NoteRequested;
+    internal static event System.Action<DragAndDropEvents, string> NoteRequested;
     internal static event System.Action<DragAndDropEvents> ItemGrabbed;
 
     private Vector2 lastPointerPosition;
@@ -54,7 +54,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         LastDropFrame = -1;
         SoundMeter.Active?.PlayPickupSound();
         if (!string.IsNullOrEmpty(itemDescription))
-            NoteRequested?.Invoke(itemDescription);
+            NoteRequested?.Invoke(this, itemDescription);
         ItemGrabbed?.Invoke(this);
 
         lastPointerPosition = eventData.position;

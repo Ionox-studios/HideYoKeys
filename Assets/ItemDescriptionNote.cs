@@ -4,6 +4,7 @@ using UnityEngine.UI;
 public class ItemDescriptionNote : MonoBehaviour
 {
     [SerializeField] private NightClock nightClock;
+    [SerializeField] private KeyItemPhotos keyItemPhotos;
     [SerializeField] private Font descriptionFont;
     [SerializeField, Min(1f)] private float displaySeconds = 6f;
 
@@ -54,7 +55,7 @@ public class ItemDescriptionNote : MonoBehaviour
 
     private void OnEnable()
     {
-        DragAndDropEvents.NoteRequested += Show;
+        DragAndDropEvents.NoteRequested += ShowItem;
         ProtectionZone.ItemRejected += Show;
         nightClock.NightStarted += ShowStoryMessage;
         nightClock.NightEnded += Hide;
@@ -63,7 +64,7 @@ public class ItemDescriptionNote : MonoBehaviour
 
     private void OnDisable()
     {
-        DragAndDropEvents.NoteRequested -= Show;
+        DragAndDropEvents.NoteRequested -= ShowItem;
         ProtectionZone.ItemRejected -= Show;
         nightClock.NightStarted -= ShowStoryMessage;
         nightClock.NightEnded -= Hide;
@@ -84,15 +85,22 @@ public class ItemDescriptionNote : MonoBehaviour
         }
     }
 
-    private void Show(string message)
+    private void ShowItem(DragAndDropEvents item, string message)
+    {
+        Show(message, keyItemPhotos != null && keyItemPhotos.IsKeyItem(item.gameObject));
+    }
+
+    private void Show(string message) => Show(message, false);
+
+    private void Show(string message, bool isKeyItem)
     {
         if (!nightClock.IsPlayingNight)
             return;
 
         showingStory = false;
         panel.localScale = Vector3.one;
-        backingImage.color = new Color32(216, 163, 17, 255);
-        paperImage.color = new Color32(255, 233, 0, 255);
+        backingImage.color = isKeyItem ? new Color32(158, 172, 39, 255) : new Color32(216, 163, 17, 255);
+        paperImage.color = isKeyItem ? new Color32(215, 240, 86, 255) : new Color32(255, 233, 0, 255);
         description.text = message;
         hideAt = Time.unscaledTime + displaySeconds;
         note.SetActive(true);
@@ -101,7 +109,8 @@ public class ItemDescriptionNote : MonoBehaviour
     internal void SetStoryMessage(string message)
     {
         storyMessage = message;
-        ShowStoryMessage();
+        if (!note.activeSelf || showingStory)
+            ShowStoryMessage();
     }
 
     private void ShowStoryMessage()
