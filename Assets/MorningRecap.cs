@@ -7,6 +7,8 @@ using static OverlayLayout;
 
 public class MorningRecap : MonoBehaviour
 {
+    private const int DailyScoreIncrease = 250;
+
     [Serializable]
     private class SearchRoom
     {
@@ -76,6 +78,7 @@ public class MorningRecap : MonoBehaviour
     private TMP_Text sleepText;
     private TMP_Text recapText;
     private TMP_Text scoreText;
+    private TMP_Text thresholdText;
     private TMP_Text prompt;
 
     internal void CaptureStart()
@@ -83,7 +86,7 @@ public class MorningRecap : MonoBehaviour
         startingRoom = GetKeysRoom(out _);
     }
 
-    internal int Record(bool wokeFromSound)
+    internal int Record(int day, bool wokeFromSound)
     {
         sleepResult = wokeFromSound ? wokeLine : sleptLine;
         ScoreZone foundRoom = GetKeysRoom(out bool inDrawer);
@@ -142,12 +145,19 @@ public class MorningRecap : MonoBehaviour
         }
         int score = FinalScore;
         finalReaction = GetScoreReaction(score)?.line;
-        if (score < 500)
+        var (minimum, maximum) = GetScoreThresholds(day);
+        if (score < minimum)
             return -1;
-        return score > 1000 ? 1 : 0;
+        return score > maximum ? 1 : 0;
     }
 
-    internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont, int nextDay, long notice)
+    private static (long minimum, long maximum) GetScoreThresholds(int day)
+    {
+        long increase = (day - 1L) * DailyScoreIncrease;
+        return (500 + increase, 1000 + increase);
+    }
+
+    internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont, int day, long notice)
     {
         if (background == null)
         {
@@ -157,10 +167,12 @@ public class MorningRecap : MonoBehaviour
             var red = new Color32(255, 114, 114, 255);
             sleepText = CreateLabel("Sleep result", panel, new(0.06f, 0.83f), new(0.94f, 0.95f),
                 hisFont, red, 36f, TextAlignmentOptions.Center);
-            recapText = CreateLabel("Search and reaction", panel, new(0.12f, 0.24f), new(0.88f, 0.81f),
+            recapText = CreateLabel("Search and reaction", panel, new(0.12f, 0.29f), new(0.88f, 0.81f),
                 hisFont, red, 26f, TextAlignmentOptions.TopLeft);
-            scoreText = CreateLabel("Final score and notice", panel, new(0.06f, 0.09f), new(0.94f, 0.23f),
+            scoreText = CreateLabel("Final score and notice", panel, new(0.06f, 0.14f), new(0.94f, 0.28f),
                 uiFont, Color.white, 26f, TextAlignmentOptions.Center);
+            thresholdText = CreateLabel("Day score thresholds", panel, new(0.06f, 0.08f), new(0.94f, 0.14f),
+                uiFont, Color.white, 18f, TextAlignmentOptions.Center);
             prompt = CreateLabel("Next day", panel, new(0.06f, 0.025f), new(0.94f, 0.08f),
                 uiFont, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);
         }
@@ -174,7 +186,10 @@ public class MorningRecap : MonoBehaviour
         scoreText.text = $"Final score {FinalScore}\n"
             + $"Items {itemScore}  +  Room search {searchBonus}  +  Room mess {messBonus}  +  Hidden keys {keyBonus}{drawerScore}\n"
             + $"His notice of you is now {notice}";
-        prompt.text = $"Click to start Day {nextDay}";
+        var (minimum, maximum) = GetScoreThresholds(day);
+        thresholdText.text = $"Day {day} thresholds   |   Below {minimum:N0} loses 1 notice"
+            + $"   |   {minimum:N0} to {maximum:N0} holds   |   Above {maximum:N0} gains 1 notice";
+        prompt.text = $"Click to start Day {day + 1}";
     }
 
     internal void Hide()

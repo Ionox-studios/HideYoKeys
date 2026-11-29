@@ -140,7 +140,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         {
             showMorningResult = false;
             SceneScore.RefreshItems();
-            GameScore += morningRecap.Record(nightClock.WokeFromSound);
+            GameScore += morningRecap.Record(Day, nightClock.WokeFromSound);
             if (GameScore <= 0)
             {
                 ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
@@ -162,7 +162,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     {
         ShowOverlay(string.Empty);
         TMP_FontAsset hisFont = intro != null && intro.HisFace != null ? intro.HisFace : overlayText.font;
-        morningRecap.Show(overlayText.font, hisFont, Day + 1, GameScore);
+        morningRecap.Show(overlayText.font, hisFont, Day, GameScore);
         nightClock.PlayMusic(searchMusic, loop: true);
     }
 

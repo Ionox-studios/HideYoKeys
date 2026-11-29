@@ -8,6 +8,8 @@ using UnityEngine.InputSystem.UI;
 [RequireComponent(typeof(EventSystem), typeof(InputSystemUIInputModule))]
 public class ItemHoverHighlight : MonoBehaviour
 {
+    private const float HoverClickCooldown = 0.2f;
+
     [SerializeField, ColorUsage(false)]
     private Color hoverTint = new Color(1f, 0.85f, 0.55f);
     [SerializeField] private AudioClip hoverClick;
@@ -18,6 +20,7 @@ public class ItemHoverHighlight : MonoBehaviour
     private AudioSource hoverAudio;
     private GameObject hoveredItem;
     private GameObject highlightedItem;
+    private float nextHoverClickTime;
 
     private void Awake()
     {
@@ -49,8 +52,11 @@ public class ItemHoverHighlight : MonoBehaviour
         if (ReferenceEquals(hoveredItem, target)) return;
         hoveredItem = target;
 
-        if (target != null && hoverAudio != null && hoverClick != null)
+        if (target != null && hoverAudio != null && hoverClick != null && Time.unscaledTime >= nextHoverClickTime)
+        {
             hoverAudio.PlayOneShot(hoverClick);
+            nextHoverClickTime = Time.unscaledTime + HoverClickCooldown;
+        }
     }
 
     private GameObject GetHoverHit()

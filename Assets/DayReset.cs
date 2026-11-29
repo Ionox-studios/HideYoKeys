@@ -40,15 +40,7 @@ public class DayReset : MonoBehaviour
             if (item.gameObject.scene != gameObject.scene)
                 continue;
 
-            Rigidbody body = item.GetComponent<Rigidbody>();
-            var origin = new ItemOrigin
-            {
-                item = item,
-                body = body,
-                position = GetOpenPosition(item),
-                rotation = body != null ? body.rotation : item.transform.rotation
-            };
-
+            ItemOrigin origin = CaptureOrigin(item);
             if (item.gameObject == mainKeys && (livingRoomKeyStartPoint != null || keyStartPoints.Count > 0))
                 keysOrigin = origin;
             else
@@ -114,6 +106,30 @@ public class DayReset : MonoBehaviour
         }
     }
 
+    internal void RegisterReplacement(GameObject original, GameObject replacement)
+    {
+        if (original.TryGetComponent(out DragAndDropEvents oldItem))
+        {
+            ReleaseFromDrawers(oldItem);
+            origins.RemoveAll(origin => origin.item == oldItem);
+        }
+
+        if (replacement.TryGetComponent(out DragAndDropEvents newItem))
+            origins.Add(CaptureOrigin(newItem));
+    }
+
+    private ItemOrigin CaptureOrigin(DragAndDropEvents item)
+    {
+        Rigidbody body = item.GetComponent<Rigidbody>();
+        return new ItemOrigin
+        {
+            item = item,
+            body = body,
+            position = GetOpenPosition(item),
+            rotation = body != null ? body.rotation : item.transform.rotation
+        };
+    }
+
     private Vector3 GetOpenPosition(DragAndDropEvents item)
     {
         foreach (DrawerContents drawer in drawers)
@@ -137,13 +153,18 @@ public class DayReset : MonoBehaviour
         }
     }
 
-    private void MoveItem(ItemOrigin origin)
+    private void ReleaseFromDrawers(DragAndDropEvents item)
     {
         foreach (DrawerContents drawer in drawers)
         {
             if (drawer != null)
-                drawer.ReleaseItem(origin.item);
+                drawer.ReleaseItem(item);
         }
+    }
+
+    private void MoveItem(ItemOrigin origin)
+    {
+        ReleaseFromDrawers(origin.item);
 
         if (origin.body != null)
         {

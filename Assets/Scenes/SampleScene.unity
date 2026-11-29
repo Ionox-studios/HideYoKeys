@@ -11443,6 +11443,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: DishSoapBloody
       objectReference: {fileID: 0}
+    - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: itemDescription
       value: "Wow this guy got into a gnarly accident or something, there's blood everywhere."
@@ -18237,6 +18241,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: HammerBloody
       objectReference: {fileID: 0}
+    - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: itemDescription
       value: "I don't like the look of that."
@@ -23909,6 +23917,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: UmbrellaBloody
       objectReference: {fileID: 0}
+    - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: itemDescription
       value: "I didn't know you could use that as a weapon"
@@ -25170,6 +25182,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SpongeBloody
       objectReference: {fileID: 0}
+    - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: itemDescription
       value: "Who's blood is that???"
@@ -25829,7 +25845,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: itemDescription
@@ -34370,6 +34386,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TrashbagsBloody
       objectReference: {fileID: 0}
+    - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: itemDescription
       value: "What the actual fuck"
@@ -41444,6 +41464,7 @@ RectTransform:
   - {fileID: 2147400201}
   - {fileID: 2147410101}
   - {fileID: 2147410111}
+  - {fileID: 2147410136}
   - {fileID: 2147410122}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -43233,6 +43254,161 @@ MonoBehaviour:
   m_EffectColor: {r: 0.105, g: 0.05, b: 0.065, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
+--- !u!1 &2147410135
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2147410136}
+  - component: {fileID: 2147410137}
+  - component: {fileID: 2147410138}
+  m_Layer: 5
+  m_Name: Drag Controls Background
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2147410136
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147410135}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2147410131}
+  m_Father: {fileID: 2147400301}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.549, y: 0}
+  m_AnchorMax: {x: 0.549, y: 0}
+  m_AnchoredPosition: {x: 0, y: 66}
+  m_SizeDelta: {x: 304, y: 64}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2147410137
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147410135}
+  m_CullTransparentMesh: 1
+--- !u!114 &2147410138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147410135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0.9803922, b: 0.9372549, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &2147410130
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2147410131}
+  - component: {fileID: 2147410132}
+  - component: {fileID: 2147410133}
+  m_Layer: 5
+  m_Name: Drag Controls Hint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2147410131
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147410130}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2147410136}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2147410132
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147410130}
+  m_CullTransparentMesh: 1
+--- !u!114 &2147410133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147410130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.105, g: 0.05, b: 0.065, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 8c13a0b8456949f18821645ac65123e9, type: 3}
+    m_FontSize: 24
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 1
+    m_MaxSize: 24
+    m_Alignment: 4
+    m_AlignByGeometry: 1
+    m_RichText: 0
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "Drag to move\nShift + drag to raise or lower"
 --- !u!114 &2147410120
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43317,6 +43493,22 @@ MonoBehaviour:
     sprite: {fileID: -1130131914749151713, guid: a3e081caef0d03247863eb79d1dd3c99, type: 3}
   - item: {fileID: 7200000002865987312}
     sprite: {fileID: -6017683772393234715, guid: 671963909ff99444984fb43c35ae1f42, type: 3}
+    caption: Reveal Truth
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 2147410127}
+          m_TargetAssemblyTypeName: TruthReveal, Assembly-CSharp
+          m_MethodName: RevealTruth
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   - item: {fileID: 7200000002501873322}
     sprite: {fileID: 7350978070820518736, guid: a1553afd9b9e08942b1dc5067315a2a4, type: 3}
     caption: Quieter
@@ -43498,6 +43690,32 @@ MonoBehaviour:
   - {fileID: 525977148}
   - {fileID: 776795276}
   - {fileID: 699509351}
+--- !u!114 &2147410127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147411000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06c95b41281e489f9bfb7d1fe37edfd0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TruthReveal
+  dayReset: {fileID: 537550544}
+  variants:
+  - normal: {fileID: 7000000000609095268}
+    bloody: {fileID: 7000000001948022224}
+  - normal: {fileID: 7000000002781762226}
+    bloody: {fileID: 7000000003386152810}
+  - normal: {fileID: 7000000000187485032}
+    bloody: {fileID: 7000000003524791792}
+  - normal: {fileID: 7000000002680164920}
+    bloody: {fileID: 7000000001212973632}
+  - normal: {fileID: 877309845}
+    bloody: {fileID: 7000000002634817926}
+  - normal: {fileID: 7000000002612422014}
+    bloody: {fileID: 7000000002500696988}
 --- !u!1 &2147411000
 GameObject:
   m_ObjectHideFlags: 0
@@ -43510,6 +43728,7 @@ GameObject:
   - component: {fileID: 2147410124}
   - component: {fileID: 2147410125}
   - component: {fileID: 2147410126}
+  - component: {fileID: 2147410127}
   m_Layer: 5
   m_Name: Key Item Photos
   m_TagString: Untagged
