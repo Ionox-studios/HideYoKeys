@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(GameplayUI))]
@@ -9,7 +10,6 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 {
     private const string DoorMessage = "Something is wrong. I'm remembering. The door in the office.";
     private const string Revenge = "Revenge....\nFreedom....\nIt's finally over";
-    private const string Justice = "Called the cops.\nJustice.\nFinally Free\nIt's over.";
     private const string Memory = "Oh god down here is that.... my body.\n"
         + "I remember everything.\n"
         + "He... killed me.\n\n"
@@ -28,7 +28,9 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     [SerializeField] private EndingPhone bedroomPhone;
     [SerializeField] private DragAndDropEvents[] keyObjects;
     [SerializeField] private AudioClip endHimMusic;
-    [SerializeField] private AudioClip justiceMusic;
+    [FormerlySerializedAs("justiceMusic")]
+    [SerializeField] private AudioClip prisonMusic;
+    [SerializeField] private PolaroidEnding prisonEnding;
     [SerializeField] private PolaroidEnding worseEnding;
     [SerializeField] private AudioClip freshStartMusic;
 
@@ -149,8 +151,14 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 
     internal void CallPolice()
     {
-        if (ProtectionLifted && nightClock.IsPlayingNight)
-            ShowEnding(Justice, intro?.HerFace, new Color32(124, 182, 255, 255), justiceMusic);
+        if (!ProtectionLifted || !nightClock.IsPlayingNight || endingShown)
+            return;
+
+        endingShown = true;
+        DragAndDropEvents.ActiveDrag?.CancelDrag();
+        prisonEnding.FormatOpening(gameplayUI.GameScore * 5);
+        nightClock.EndNightWithMusic(prisonMusic);
+        gameplayUI.ShowPolaroidEnding(prisonEnding, prisonMusic);
     }
 
     internal bool TryShowFinalNightEnding()

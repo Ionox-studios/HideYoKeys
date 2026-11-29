@@ -12,30 +12,40 @@ public sealed class PolaroidEnding : MonoBehaviour
     [SerializeField] private Texture2D[] pictures = Array.Empty<Texture2D>();
     [SerializeField, TextArea] private string opening = string.Empty;
     [SerializeField, TextArea] private string closing = string.Empty;
+    [SerializeField] private bool useHerFont;
 
     private GameObject background;
     private CanvasGroup[] photos;
     private TMP_Text openingText;
     private TMP_Text closingText;
     private TMP_Text prompt;
+    private string formattedOpening;
+    private int openingCharacterCount;
+    private int closingCharacterCount;
     private float startedAt;
 
     internal bool CanContinue { get; private set; }
 
-    internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont)
+    internal void FormatOpening(long value) => formattedOpening = string.Format(opening, value);
+
+    internal void Show(TMP_FontAsset uiFont, IntroSequence intro)
     {
         if (background == null)
-            BuildLayout(uiFont, hisFont);
+            BuildLayout(uiFont, intro);
 
+        background.SetActive(true);
         startedAt = Time.unscaledTime;
         CanContinue = false;
+        openingText.text = formattedOpening ?? opening;
+        openingText.ForceMeshUpdate();
+        closingText.ForceMeshUpdate();
+        openingCharacterCount = openingText.textInfo.characterCount;
+        closingCharacterCount = closingText.textInfo.characterCount;
         openingText.maxVisibleCharacters = 0;
         closingText.maxVisibleCharacters = 0;
         prompt.gameObject.SetActive(false);
         foreach (CanvasGroup photo in photos)
             photo.alpha = 0f;
-
-        background.SetActive(true);
     }
 
     internal void Hide()
@@ -57,26 +67,27 @@ public sealed class PolaroidEnding : MonoBehaviour
         }
 
         int characters = Mathf.FloorToInt(elapsed * CharactersPerSecond);
-        openingText.maxVisibleCharacters = Mathf.Min(characters, opening.Length);
-        closingText.maxVisibleCharacters = Mathf.Clamp(characters - opening.Length, 0, closing.Length);
+        openingText.maxVisibleCharacters = Mathf.Min(characters, openingCharacterCount);
+        closingText.maxVisibleCharacters = Mathf.Clamp(characters - openingCharacterCount, 0, closingCharacterCount);
 
-        CanContinue = elapsed >= photos.Length * PhotoFadeSeconds && characters >= opening.Length + closing.Length;
+        CanContinue = elapsed >= photos.Length * PhotoFadeSeconds
+            && characters >= openingCharacterCount + closingCharacterCount;
         if (CanContinue)
             prompt.gameObject.SetActive(true);
     }
 
-    private void BuildLayout(TMP_FontAsset uiFont, TMP_FontAsset hisFont)
+    private void BuildLayout(TMP_FontAsset uiFont, IntroSequence intro)
     {
         RectTransform panel = CreateRegion("Polaroid ending", transform, Vector2.zero, Vector2.one);
         background = panel.gameObject;
         panel.gameObject.AddComponent<Image>().color = Color.black;
 
-        var hisRed = new Color32(255, 114, 114, 255);
+        TMP_FontAsset storyFont = (useHerFont ? intro?.HerFace : intro?.HisFace) ?? uiFont;
+        Color32 storyColor = useHerFont ? new(124, 182, 255, 255) : new(255, 114, 114, 255);
         openingText = CreateLabel("Opening", panel, new(0.08f, 0.74f), new(0.92f, 0.97f),
-            hisFont, hisRed, 28f, TextAlignmentOptions.Center);
-        openingText.text = opening;
+            storyFont, storyColor, 28f, TextAlignmentOptions.Center);
         closingText = CreateLabel("Closing", panel, new(0.08f, 0.09f), new(0.92f, 0.28f),
-            hisFont, hisRed, 28f, TextAlignmentOptions.Center);
+            storyFont, storyColor, 28f, TextAlignmentOptions.Center);
         closingText.text = closing;
         prompt = CreateLabel("Continue prompt", panel, new(0.1f, 0.02f), new(0.9f, 0.08f),
             uiFont, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);

@@ -177,8 +177,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     private void ShowActiveEnding()
     {
         ShowOverlay(string.Empty);
-        TMP_FontAsset hisFont = intro != null && intro.HisFace != null ? intro.HisFace : overlayText.font;
-        activeEnding.Show(overlayText.font, hisFont);
+        activeEnding.Show(overlayText.font, intro);
         nightClock.PlayMusic(endingMusic, loop: false);
     }
 

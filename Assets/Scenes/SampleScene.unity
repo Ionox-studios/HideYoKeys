@@ -9760,6 +9760,7 @@ GameObject:
   - component: {fileID: 2147500000}
   - component: {fileID: 537550547}
   - component: {fileID: 537550548}
+  - component: {fileID: 537550549}
   m_Layer: 5
   m_Name: INtroAndClosingUI
   m_TagString: Untagged
@@ -9988,6 +9989,25 @@ MonoBehaviour:
   - {fileID: 2800000, guid: b8fd9309191d00f4287703ed4bd7b384, type: 3}
   opening: "When I woke up, I found that the door to the basement was open.\nOne that I had locked and thrown away the key for.\nIt should never have opened.\n…"
   closing: "She’s here, isn’t she?\nI decided to move back to my parent’s place until I can get my footing again.\nI will start over."
+--- !u!114 &537550549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537550538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8528ee702d4a9494186c280c08378e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PolaroidEnding
+  pictures:
+  - {fileID: 2800000, guid: 53ce4516f6d6d104e99e1b41f2fb385a, type: 3}
+  - {fileID: 2800000, guid: 2b0caa27f7933f94194de8ed37921c76, type: 3}
+  - {fileID: 2800000, guid: e23c631e7de475145aac006e24f4cdfd, type: 3}
+  opening: "<b>Local man, 29, was recently sentenced to <i>{0}</i> years in prison. He attempted to plead insanity, saying that his recently deceased cat, Ghostie, told him to do it. Recently, he claimed sightings of his dead wife and cat inside the prison.</b>"
+  closing: "<b>He has been placed under psychiatric care after a few attempts of suicide. Local and infamously unreliable psychic, Karma, has denied these claims, saying that the woman and her cat are currently exploring the world</b>"
+  useHerFont: 1
 --- !u!1001 &537674987
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -45869,7 +45889,8 @@ MonoBehaviour:
   - {fileID: 2147500026}
   - {fileID: 2147500027}
   endHimMusic: {fileID: 8300000, guid: 444df18a2b581b940963e57d378be507, type: 3}
-  justiceMusic: {fileID: 8300000, guid: b27c7ad9551a0c3428430dacc37cbf68, type: 3}
+  prisonMusic: {fileID: 8300000, guid: b27c7ad9551a0c3428430dacc37cbf68, type: 3}
+  prisonEnding: {fileID: 537550549}
   worseEnding: {fileID: 537550548}
   freshStartMusic: {fileID: 8300000, guid: 0d52e6060f98b5f4c88f33da0cbccb79, type: 3}
 --- !u!1 &2147500001
