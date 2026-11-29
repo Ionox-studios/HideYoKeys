@@ -3,6 +3,8 @@ using UnityEngine.UI;
 
 public class PlayerEnergy : MonoBehaviour
 {
+    private const float StrengthMultiplier = 2f;
+
     [Min(1f)] public float maxEnergy = 100f;
     [Min(0f)] public float openingCost = 10f;
     [Min(0f)] public float holdDrainPerSecond = 15f;
@@ -12,14 +14,18 @@ public class PlayerEnergy : MonoBehaviour
 
     [SerializeField] private Image fillImage;
 
+    private bool isStronger;
+
     public static PlayerEnergy Active { get; private set; }
     public float CurrentEnergy { get; private set; }
-    public float Fraction => Mathf.Clamp01(CurrentEnergy / Mathf.Max(1f, maxEnergy));
+    public float Fraction => Mathf.Clamp01(CurrentEnergy / Capacity);
     public bool CanStartAction => CurrentEnergy > 0f && Fraction >= minimumActionFraction;
+
+    private float Capacity => Mathf.Max(1f, maxEnergy) * (isStronger ? StrengthMultiplier : 1f);
 
     private void Awake()
     {
-        CurrentEnergy = Mathf.Max(1f, maxEnergy);
+        CurrentEnergy = Capacity;
     }
 
     private void OnEnable()
@@ -63,6 +69,15 @@ public class PlayerEnergy : MonoBehaviour
         Spend(roomSwapCost);
     }
 
+    public void UnlockStronger()
+    {
+        if (isStronger)
+            return;
+
+        isStronger = true;
+        SetEnergy(CurrentEnergy * StrengthMultiplier);
+    }
+
     private void Spend(float amount)
     {
         SetEnergy(CurrentEnergy - Mathf.Max(0f, amount));
@@ -73,7 +88,7 @@ public class PlayerEnergy : MonoBehaviour
 
     private void SetEnergy(float amount)
     {
-        CurrentEnergy = Mathf.Clamp(amount, 0f, Mathf.Max(1f, maxEnergy));
+        CurrentEnergy = Mathf.Clamp(amount, 0f, Capacity);
         RefreshBar();
     }
 

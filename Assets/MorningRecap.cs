@@ -27,7 +27,6 @@ public class MorningRecap : MonoBehaviour
     private class ScoreReaction
     {
         [Min(0)] public int minimumScore;
-        [Min(0)] public int noticeIncrease;
         [TextArea] public string line;
     }
 
@@ -53,12 +52,12 @@ public class MorningRecap : MonoBehaviour
         new() { aboveScore = 500, bonus = 200, line = "Something is really off." }
     };
 
-    [Header("Final score dialogue and notice")]
+    [Header("Final score dialogue")]
     [SerializeField] private ScoreReaction[] scoreReactions =
     {
         new() { minimumScore = 250, line = "I am starting to feel like she's gone finally." },
-        new() { minimumScore = 500, noticeIncrease = 1, line = "How drunk was I last night? I made such a mess." },
-        new() { minimumScore = 1000, noticeIncrease = 2, line = "Holy shit, something is very wrong." }
+        new() { minimumScore = 500, line = "How drunk was I last night? I made such a mess." },
+        new() { minimumScore = 1000, line = "Holy shit, something is very wrong." }
     };
 
     private ScoreZone startingRoom;
@@ -141,9 +140,11 @@ public class MorningRecap : MonoBehaviour
             keyBonus = inside ? hiddenKeysBonus : 0;
             drawerBonus = inDrawer ? drawerKeysBonus : 0;
         }
-        ScoreReaction reaction = GetScoreReaction(FinalScore);
-        finalReaction = reaction?.line;
-        return reaction?.noticeIncrease ?? 0;
+        int score = FinalScore;
+        finalReaction = GetScoreReaction(score)?.line;
+        if (score < 500)
+            return -1;
+        return score > 1000 ? 1 : 0;
     }
 
     internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont, int nextDay, long notice)

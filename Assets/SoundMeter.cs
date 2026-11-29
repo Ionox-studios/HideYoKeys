@@ -31,6 +31,7 @@ public class SoundMeter : MonoBehaviour
     [SerializeField] private Color boundaryWaveColor = new Color(0.16f, 0.65f, 1f);
 
     private AudioSource soundEffectsAudio;
+    private float noiseMultiplier = 1f;
 
     public static SoundMeter Active { get; private set; }
     public float CurrentPoints { get; private set; }
@@ -81,6 +82,8 @@ public class SoundMeter : MonoBehaviour
     public void RecordOpenableChange(bool opened, Vector3 position) =>
         Spend(opened ? openingCost : closingCost, position, openableClip);
 
+    public void UnlockQuieter() => noiseMultiplier = 0.5f;
+
     internal void PlayPickupSound() => PlaySound(pickupClick);
 
     internal void RecordImpact(float speed, Vector3 position, bool involvesHeldItem, bool isHeld,
@@ -129,10 +132,10 @@ public class SoundMeter : MonoBehaviour
         if (nightClock == null || !nightClock.IsPlayingNight || cost <= 0f)
             return;
 
-        SetPoints(CurrentPoints - cost);
+        SetPoints(CurrentPoints - cost * noiseMultiplier);
         float loudness = Mathf.Clamp01(cost / Mathf.Max(1f, maxImpactCost));
         if (spectrum != null)
-            spectrum.PlayBurst(loudness);
+            spectrum.PlayBurst(loudness * noiseMultiplier);
 
         if (clip != null)
         {
@@ -158,7 +161,7 @@ public class SoundMeter : MonoBehaviour
             soundEffectsAudio.playOnAwake = false;
         }
 
-        soundEffectsAudio.PlayOneShot(clip, volume);
+        soundEffectsAudio.PlayOneShot(clip, volume * noiseMultiplier);
     }
 
     private void PlaySoundWave(Vector3 position, Color? color = null)

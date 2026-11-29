@@ -14,6 +14,8 @@ public class DayReset : MonoBehaviour
     private float minimumDisplacement = 0.25f;
 
     [SerializeField] private GameObject mainKeys;
+    [SerializeField] private Transform livingRoomKeyStartPoint;
+    [SerializeField] private RoomTransitions roomTransitions;
     [SerializeField] private List<Transform> keyStartPoints = new();
 
     private struct ItemOrigin
@@ -47,20 +49,25 @@ public class DayReset : MonoBehaviour
                 rotation = body != null ? body.rotation : item.transform.rotation
             };
 
-            if (item.gameObject == mainKeys && keyStartPoints.Count > 0)
+            if (item.gameObject == mainKeys && (livingRoomKeyStartPoint != null || keyStartPoints.Count > 0))
                 keysOrigin = origin;
             else
                 origins.Add(origin);
         }
     }
 
-    public void PlaceKeysForDay()
+    public void PlaceKeysForDay(int day)
     {
         if (keysOrigin.item == null)
             return;
 
+        Transform startPoint = livingRoomKeyStartPoint;
+        bool canSpawnInOtherRooms = day > 1 && (roomTransitions == null || roomTransitions.IsUnlocked);
+        if (keyStartPoints.Count > 0 && (canSpawnInOtherRooms || startPoint == null))
+            startPoint = keyStartPoints[Random.Range(0, keyStartPoints.Count)];
+
         var spawn = keysOrigin;
-        spawn.position = keyStartPoints[Random.Range(0, keyStartPoints.Count)].position;
+        spawn.position = startPoint.position;
         MoveItem(spawn);
     }
 

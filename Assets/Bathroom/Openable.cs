@@ -23,8 +23,14 @@ public class Openable : MonoBehaviour
             return;
 
         bool isPlaying = Application.IsPlaying(this);
-        if (value && isPlaying && PlayerEnergy.Active?.TrySpendForOpening() == false)
-            return;
+        if (value && isPlaying)
+        {
+            OpenablePowers powers = OpenablePowers.Active;
+            if (powers != null && !powers.CanOpen(TryGetComponent<DrawerContents>(out _)))
+                return;
+            if (PlayerEnergy.Active?.TrySpendForOpening() == false)
+                return;
+        }
 
         isOpen = value;
         onOpenChanged.Invoke(isOpen);

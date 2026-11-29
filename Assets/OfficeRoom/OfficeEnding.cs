@@ -10,7 +10,6 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     private const string DoorMessage = "Something is wrong. I'm remembering. The door in the office.";
     private const string Revenge = "Revenge....\nFreedom....\nIt's finally over";
     private const string Justice = "Called the cops.\nJustice.\nFinally Free\nIt's over.";
-    private const string FreshStart = "The door was open.\nI need to leave.\nSomething is wrong.\nA fresh start yea.";
     private const string Memory = "Oh god down here is that.... my body.\n"
         + "I remember everything.\n"
         + "He... killed me.\n\n"
@@ -26,6 +25,7 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     [SerializeField] private DragAndDropEvents[] keyObjects;
     [SerializeField] private AudioClip endHimMusic;
     [SerializeField] private AudioClip justiceMusic;
+    [SerializeField] private PolaroidEnding worseEnding;
     [SerializeField] private AudioClip freshStartMusic;
 
     private readonly HashSet<DragAndDropEvents> undiscovered = new();
@@ -100,7 +100,11 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
             return false;
 
         if (!endingShown)
-            ShowEnding(FreshStart, intro?.HisFace, new Color32(255, 114, 114, 255), freshStartMusic);
+        {
+            endingShown = true;
+            DragAndDropEvents.ActiveDrag?.CancelDrag();
+            gameplayUI.ShowPolaroidEnding(worseEnding, freshStartMusic);
+        }
         return true;
     }
 

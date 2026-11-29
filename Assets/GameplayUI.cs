@@ -6,9 +6,10 @@ using UnityEngine.EventSystems;
 [RequireComponent(typeof(CanvasGroup))]
 [RequireComponent(typeof(DayReset))]
 [RequireComponent(typeof(MorningRecap))]
+[RequireComponent(typeof(PolaroidEnding))]
 public class GameplayUI : MonoBehaviour, IPointerClickHandler
 {
-    private enum DayPhase { Introduction, Night, Morning }
+    private enum DayPhase { Introduction, Night, Morning, Ending }
 
     [SerializeField] private NightClock nightClock;
     [Tooltip("Defaults to the TextMeshPro UI label under this panel.")]
@@ -17,17 +18,22 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     [SerializeField, TextArea] private string startingMessage = "Move stuff";
     [SerializeField] private AudioClip introMusic;
     [SerializeField] private AudioClip searchMusic;
+    [SerializeField] private PolaroidEnding scoreFailEnding;
+    [SerializeField] private AudioClip scoreFailMusic;
 
     public int Day { get; private set; } = 1;
-    public long GameScore { get; private set; }
+    public long GameScore { get; private set; } = 2;
 
     private CanvasGroup overlay;
     private DayReset dayReset;
     private MorningRecap morningRecap;
+    private PolaroidEnding activeEnding;
+    private AudioClip endingMusic;
     private OfficeEnding officeEnding;
     private float hideAt;
     private DayPhase phase;
     private bool showMorningResult;
+    private bool returningToCredits;
 
     private void Awake()
     {
@@ -78,6 +84,10 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         {
             ShowMorningRecap();
         }
+        else if (phase == DayPhase.Ending)
+        {
+            ShowActiveEnding();
+        }
     }
 
     private void OnDisable()
@@ -98,6 +108,13 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
             return;
         }
 
+        if (phase == DayPhase.Ending)
+        {
+            if (activeEnding.CanContinue && !returningToCredits)
+                returningToCredits = MainMenu.ReturnToCredits();
+            return;
+        }
+
         if (phase == DayPhase.Introduction && intro != null && !intro.Advance())
         {
             return;
@@ -109,7 +126,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
             Day++;
         }
 
-        dayReset.PlaceKeysForDay();
+        dayReset.PlaceKeysForDay(Day);
         SceneScore.BeginDay();
         morningRecap.CaptureStart();
         phase = DayPhase.Night;
@@ -124,8 +141,15 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
             showMorningResult = false;
             SceneScore.RefreshItems();
             GameScore += morningRecap.Record(nightClock.WokeFromSound);
-            phase = DayPhase.Morning;
-            ShowMorningRecap();
+            if (GameScore <= 0)
+            {
+                ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
+            }
+            else
+            {
+                phase = DayPhase.Morning;
+                ShowMorningRecap();
+            }
         }
 
         if (Time.unscaledTime >= hideAt)
@@ -140,6 +164,22 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         TMP_FontAsset hisFont = intro != null && intro.HisFace != null ? intro.HisFace : overlayText.font;
         morningRecap.Show(overlayText.font, hisFont, Day + 1, GameScore);
         nightClock.PlayMusic(searchMusic, loop: true);
+    }
+
+    internal void ShowPolaroidEnding(PolaroidEnding ending, AudioClip music)
+    {
+        activeEnding = ending;
+        endingMusic = music;
+        phase = DayPhase.Ending;
+        ShowActiveEnding();
+    }
+
+    private void ShowActiveEnding()
+    {
+        ShowOverlay(string.Empty);
+        TMP_FontAsset hisFont = intro != null && intro.HisFace != null ? intro.HisFace : overlayText.font;
+        activeEnding.Show(overlayText.font, hisFont);
+        nightClock.PlayMusic(endingMusic, loop: false);
     }
 
     public void ShowOverlay(string message, float durationSeconds = 0f)
@@ -159,6 +199,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         }
 
         morningRecap.Hide();
+        activeEnding?.Hide();
 
         overlay.alpha = 0f;
         overlay.blocksRaycasts = false;

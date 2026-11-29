@@ -14,26 +14,24 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] private GameObject creditsButton;
     [SerializeField] private EventSystem eventSystem;
     [SerializeField] private AudioClip menuMusic;
-    [SerializeField] private AudioClip creditsMusic;
 
     private AsyncOperation gameplayLoad;
-    private AudioSource music;
 
     private void Start()
     {
-        music = gameObject.AddComponent<AudioSource>();
+        AudioSource music = gameObject.AddComponent<AudioSource>();
         music.playOnAwake = false;
         music.loop = true;
         music.volume = 0.33f;
+        music.clip = menuMusic;
+        if (menuMusic != null)
+            music.Play();
 
         if (showCreditsOnLoad)
         {
             showCreditsOnLoad = false;
             OpenCredits();
-            return;
         }
-
-        UpdateMusic();
     }
 
     internal static bool ReturnToCredits()
@@ -76,7 +74,6 @@ public sealed class MainMenu : MonoBehaviour
         menuArtwork.SetActive(false);
         creditsOverlay.SetActive(true);
         eventSystem.SetSelectedGameObject(creditsOverlay);
-        UpdateMusic();
     }
 
     public void CloseCredits()
@@ -84,18 +81,5 @@ public sealed class MainMenu : MonoBehaviour
         creditsOverlay.SetActive(false);
         menuArtwork.SetActive(true);
         eventSystem.SetSelectedGameObject(creditsButton);
-        UpdateMusic();
-    }
-
-    private void UpdateMusic()
-    {
-        AudioClip clip = creditsOverlay.activeSelf && creditsMusic != null ? creditsMusic : menuMusic;
-        if (music == null || music.clip == clip)
-            return;
-
-        music.Stop();
-        music.clip = clip;
-        if (clip != null)
-            music.Play();
     }
 }

@@ -9758,6 +9758,8 @@ GameObject:
   - component: {fileID: 537550545}
   - component: {fileID: 537550546}
   - component: {fileID: 2147500000}
+  - component: {fileID: 537550547}
+  - component: {fileID: 537550548}
   m_Layer: 5
   m_Name: INtroAndClosingUI
   m_TagString: Untagged
@@ -9841,6 +9843,8 @@ MonoBehaviour:
   startingMessage: Move stuff
   introMusic: {fileID: 8300000, guid: cb288b1d992b21c45b3d3234f9e26e43, type: 3}
   searchMusic: {fileID: 8300000, guid: 5f2c7612c812fdf49814c929f26388d1, type: 3}
+  scoreFailEnding: {fileID: 537550547}
+  scoreFailMusic: {fileID: 8300000, guid: 8d21a40e00cb2db419d4611b38af6822, type: 3}
 --- !u!225 &537550543
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -9868,6 +9872,8 @@ MonoBehaviour:
   returnPercentage: 50
   minimumDisplacement: 0.25
   mainKeys: {fileID: 7200000003609907804}
+  livingRoomKeyStartPoint: {fileID: 1538510994}
+  roomTransitions: {fileID: 1741609022}
   keyStartPoints:
   - {fileID: 182233419}
   - {fileID: 285924606}
@@ -9941,14 +9947,47 @@ MonoBehaviour:
     line: Something is really off.
   scoreReactions:
   - minimumScore: 250
-    noticeIncrease: 0
     line: I am starting to feel like she's gone finally.
   - minimumScore: 500
-    noticeIncrease: 1
     line: How drunk was I last night? I made such a mess.
   - minimumScore: 1000
-    noticeIncrease: 2
     line: Holy shit, something is very wrong.
+--- !u!114 &537550547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537550538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8528ee702d4a9494186c280c08378e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PolaroidEnding
+  pictures:
+  - {fileID: 2800000, guid: 37739dd74243e6245aa35fc07592c565, type: 3}
+  - {fileID: 2800000, guid: 690c4b16122b0ec4287df12f8b03e12d, type: 3}
+  - {fileID: 2800000, guid: 4cb7b0eab8ca9b64997b9d21e78600ee, type: 3}
+  opening: "It was hard, but I knew it was time to leave. The absence of her weighs on me so heavily. This grief and sorrow.\nIt was time for me to say good-bye and start anew."
+  closing: "A clean slate.\nI wish I didn’t have to leave her behind, but I needed to move on.\nPlease forgive me, my love."
+--- !u!114 &537550548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537550538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8528ee702d4a9494186c280c08378e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PolaroidEnding
+  pictures:
+  - {fileID: 2800000, guid: 38900e36acb686a4c85a5e3e55e6c675, type: 3}
+  - {fileID: 2800000, guid: 06257e04a68b8004aa596c98d2b5216c, type: 3}
+  - {fileID: 2800000, guid: b8fd9309191d00f4287703ed4bd7b384, type: 3}
+  opening: "When I woke up, I found that the door to the basement was open.\nOne that I had locked and thrown away the key for.\nIt should never have opened.\n…"
+  closing: "She’s here, isn’t she?\nI decided to move back to my parent’s place until I can get my footing again.\nI will start over."
 --- !u!1001 &537674987
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33417,6 +33456,8 @@ MonoBehaviour:
   wrapRooms: 1
   previousRoom: {fileID: -9016757453425393311, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   nextRoom: {fileID: 1022233327095722572, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  previousRoomButton: {fileID: 2147410100}
+  nextRoomButton: {fileID: 2147410110}
 --- !u!4 &1741609023
 Transform:
   m_ObjectHideFlags: 0
@@ -42754,7 +42795,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2147410101
 RectTransform:
   m_ObjectHideFlags: 0
@@ -42982,7 +43023,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2147410111
 RectTransform:
   m_ObjectHideFlags: 0
@@ -43269,6 +43310,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::KeyItemPhotos
   nightClock: {fileID: 440042772}
+  captionFont: {fileID: 12800000, guid: 8c13a0b8456949f18821645ac65123e9, type: 3}
+  keyItemGlowShader: {fileID: 4800000, guid: c587a560dffc4b05b47876e19d9f1bcd, type: 3}
   keyItems:
   - item: {fileID: 7200000003609907804}
     sprite: {fileID: -1130131914749151713, guid: a3e081caef0d03247863eb79d1dd3c99, type: 3}
@@ -43276,18 +43319,130 @@ MonoBehaviour:
     sprite: {fileID: -6017683772393234715, guid: 671963909ff99444984fb43c35ae1f42, type: 3}
   - item: {fileID: 7200000002501873322}
     sprite: {fileID: 7350978070820518736, guid: a1553afd9b9e08942b1dc5067315a2a4, type: 3}
+    caption: Quieter
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 2147400202}
+          m_TargetAssemblyTypeName: SoundMeter, Assembly-CSharp
+          m_MethodName: UnlockQuieter
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   - item: {fileID: 7200000002342445946}
     sprite: {fileID: -2455030166603720196, guid: 9179dfe506e56634ba1bf63d78e90d3f, type: 3}
+    caption: Stronger
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 966152793}
+          m_TargetAssemblyTypeName: PlayerEnergy, Assembly-CSharp
+          m_MethodName: UnlockStronger
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   - item: {fileID: 7200000000463504588}
     sprite: {fileID: 6484847685729278870, guid: 0253fb4b4a6e10143b954a52f523b3ec, type: 3}
+    caption: Open Drawers
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 2147410125}
+          m_TargetAssemblyTypeName: OpenablePowers, Assembly-CSharp
+          m_MethodName: UnlockDrawers
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   - item: {fileID: 7200000003041536386}
     sprite: {fileID: 3782358053330896158, guid: 17468c082061ddc4fa576d994011db5f, type: 3}
+    caption: Reveal items
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 2147410124}
+          m_TargetAssemblyTypeName: KeyItemPhotos, Assembly-CSharp
+          m_MethodName: RevealRemainingKeyItems
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   - item: {fileID: 7200000003207156172}
     sprite: {fileID: 8650481993278024274, guid: 2c1793843118ab7429650f2d20f16c25, type: 3}
+    caption: Move heavy
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 2147410126}
+          m_TargetAssemblyTypeName: FurnitureMovement, Assembly-CSharp
+          m_MethodName: UnlockFurniture
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   - item: {fileID: 7200000003223399354}
     sprite: {fileID: -2779232778055415316, guid: 54e8310debcb26e4a9be613ba88683b4, type: 3}
+    caption: Move rooms
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1741609022}
+          m_TargetAssemblyTypeName: RoomTransitions, Assembly-CSharp
+          m_MethodName: UnlockRoomMovement
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   - item: {fileID: 7200000001075349974}
     sprite: {fileID: 4072373216081914306, guid: 5d4a0b39d0f2ae54eb044ace191ab0de, type: 3}
+    caption: Open Doors
+    onDiscovered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 2147410125}
+          m_TargetAssemblyTypeName: OpenablePowers, Assembly-CSharp
+          m_MethodName: UnlockDoors
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument:
+            m_BoolArgument: 0
+          m_CallState: 2
   photoSlots:
   - frame: {fileID: 2147411010}
     picture: {fileID: 2147411021}
@@ -43307,6 +43462,42 @@ MonoBehaviour:
     picture: {fileID: 2147411081}
   - frame: {fileID: 2147411094}
     picture: {fileID: 2147411105}
+--- !u!114 &2147410125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147411000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848f5a0156d04607ad58b577119d1766, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::OpenablePowers
+--- !u!114 &2147410126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147411000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a82dac739b447d4b12cdaeb14ed0bd1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureMovement
+  furniture:
+  - {fileID: 1749551724}
+  - {fileID: 183186192}
+  - {fileID: 1105887584}
+  - {fileID: 1222043624908825194}
+  - {fileID: 1947355801}
+  - {fileID: 1663750730}
+  - {fileID: 593125528}
+  - {fileID: 1501359652}
+  - {fileID: 525977148}
+  - {fileID: 776795276}
+  - {fileID: 699509351}
 --- !u!1 &2147411000
 GameObject:
   m_ObjectHideFlags: 0
@@ -43317,6 +43508,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2147411001}
   - component: {fileID: 2147410124}
+  - component: {fileID: 2147410125}
+  - component: {fileID: 2147410126}
   m_Layer: 5
   m_Name: Key Item Photos
   m_TagString: Untagged
@@ -45454,6 +45647,7 @@ MonoBehaviour:
   - {fileID: 2147500027}
   endHimMusic: {fileID: 8300000, guid: 444df18a2b581b940963e57d378be507, type: 3}
   justiceMusic: {fileID: 8300000, guid: b27c7ad9551a0c3428430dacc37cbf68, type: 3}
+  worseEnding: {fileID: 537550548}
   freshStartMusic: {fileID: 8300000, guid: 0d52e6060f98b5f4c88f33da0cbccb79, type: 3}
 --- !u!1 &2147500001
 GameObject:

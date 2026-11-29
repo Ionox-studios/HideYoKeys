@@ -74,6 +74,7 @@ public class ItemHoverHighlight : MonoBehaviour
 
         GameObject target = ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit);
         if (target == null || !target.TryGetComponent(out DragAndDropEvents drag) || !drag.isActiveAndEnabled
+            || drag.IsFurnitureLocked
             || !target.TryGetComponent(out ItemMotion motion) || !motion.isActiveAndEnabled || motion.IsHeld)
         {
             return null;

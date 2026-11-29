@@ -18,11 +18,14 @@ public class RoomTransitions : MonoBehaviour
     [SerializeField] private bool wrapRooms = true;
     [SerializeField] private InputActionReference previousRoom;
     [SerializeField] private InputActionReference nextRoom;
+    [SerializeField] private GameObject previousRoomButton;
+    [SerializeField] private GameObject nextRoomButton;
 
     private InputAction previousAction;
     private InputAction nextAction;
     private bool initialized;
     public int CurrentRoom { get; private set; }
+    public bool IsUnlocked { get; private set; }
 
     private void Awake()
     {
@@ -54,29 +57,43 @@ public class RoomTransitions : MonoBehaviour
         previousAction = previousRoom != null ? previousRoom.action : null;
         nextAction = nextRoom != null ? nextRoom.action : null;
         if (previousAction != null)
-        {
             previousAction.performed += OnPrevious;
-            previousAction.Enable();
-        }
         if (nextAction != null)
-        {
             nextAction.performed += OnNext;
-            nextAction.Enable();
-        }
+        SetControlsActive(IsUnlocked);
     }
 
     private void OnDisable()
     {
         if (previousAction != null)
-        {
             previousAction.performed -= OnPrevious;
-            previousAction.Disable();
-        }
         if (nextAction != null)
-        {
             nextAction.performed -= OnNext;
-            nextAction.Disable();
+        SetControlsActive(false);
+    }
+
+    public void UnlockRoomMovement()
+    {
+        IsUnlocked = true;
+        if (isActiveAndEnabled)
+            SetControlsActive(true);
+    }
+
+    private void SetControlsActive(bool active)
+    {
+        if (active)
+        {
+            previousAction?.Enable();
+            nextAction?.Enable();
         }
+        else
+        {
+            previousAction?.Disable();
+            nextAction?.Disable();
+        }
+
+        if (previousRoomButton != null) previousRoomButton.SetActive(active);
+        if (nextRoomButton != null) nextRoomButton.SetActive(active);
     }
 
     private void OnPrevious(InputAction.CallbackContext context) => PreviousRoom();
@@ -87,7 +104,7 @@ public class RoomTransitions : MonoBehaviour
     // Public so edge-hover tabs or room buttons can use the same transition.
     public void SwitchRoom(int index)
     {
-        if (!initialized || !isActiveAndEnabled) return;
+        if (!initialized || !isActiveAndEnabled || !IsUnlocked) return;
         if (wrapRooms) index = (index % rooms.Length + rooms.Length) % rooms.Length;
         else if (index < 0 || index >= rooms.Length) return;
         if (index == CurrentRoom) return;

@@ -19,6 +19,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     [SerializeField, TextArea] private string itemDescription;
 
     public static DragAndDropEvents ActiveDrag { get; private set; }
+    internal bool IsFurnitureLocked { get; set; }
     internal int LastDropFrame { get; private set; } = -1;
     internal Camera DragCamera => cam;
     internal static event System.Action<DragAndDropEvents, string> NoteRequested;
@@ -42,7 +43,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (ActiveDrag != null || PlayerEnergy.Active?.CanStartAction == false)
+        if (IsFurnitureLocked || ActiveDrag != null || PlayerEnergy.Active?.CanStartAction == false)
             return;
 
         Vector3 grabPoint = eventData.pointerCurrentRaycast.worldPosition;
