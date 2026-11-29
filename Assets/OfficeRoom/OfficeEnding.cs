@@ -24,6 +24,9 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     [SerializeField] private ClickToOpen officeDoor;
     [SerializeField] private EndingPhone bedroomPhone;
     [SerializeField] private DragAndDropEvents[] keyObjects;
+    [SerializeField] private AudioClip endHimMusic;
+    [SerializeField] private AudioClip justiceMusic;
+    [SerializeField] private AudioClip freshStartMusic;
 
     private readonly HashSet<DragAndDropEvents> undiscovered = new();
     private GameplayUI gameplayUI;
@@ -82,13 +85,13 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     internal void CheckRevengeDrop(DragAndDropEvents item)
     {
         if (nightClock.IsPlayingNight && item.LastDropFrame >= finaleStartFrame)
-            ShowEnding(Revenge, intro?.HerFace, new Color32(255, 65, 76, 255));
+            ShowEnding(Revenge, intro?.HerFace, new Color32(255, 65, 76, 255), endHimMusic);
     }
 
     internal void CallPolice()
     {
         if (ProtectionLifted && nightClock.IsPlayingNight)
-            ShowEnding(Justice, intro?.HerFace, new Color32(124, 182, 255, 255));
+            ShowEnding(Justice, intro?.HerFace, new Color32(124, 182, 255, 255), justiceMusic);
     }
 
     internal bool TryShowFinalNightEnding()
@@ -97,16 +100,16 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
             return false;
 
         if (!endingShown)
-            ShowEnding(FreshStart, intro?.HisFace, new Color32(255, 114, 114, 255));
+            ShowEnding(FreshStart, intro?.HisFace, new Color32(255, 114, 114, 255), freshStartMusic);
         return true;
     }
 
-    private void ShowEnding(string message, TMP_FontAsset font, Color32 color)
+    private void ShowEnding(string message, TMP_FontAsset font, Color32 color, AudioClip music)
     {
         endingShown = true;
         DragAndDropEvents.ActiveDrag?.CancelDrag();
         gameplayUI.ShowOverlay(string.Empty);
-        nightClock.EndNight();
+        nightClock.EndNightWithMusic(music);
         blackout.SetActive(true);
         storyText.font = font ?? prompt.font;
         storyText.color = color;
@@ -138,6 +141,7 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
             bedroomPhone.MakeAvailable(this, GetComponent<DayReset>());
         gameplayUI.HideOverlay();
         nightClock.RestartFromMidnight();
+        nightClock.PlayMusic(endHimMusic, loop: true);
         note.SetStoryMessage("END HIM");
     }
 }

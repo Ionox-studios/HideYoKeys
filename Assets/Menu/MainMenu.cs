@@ -13,11 +13,22 @@ public sealed class MainMenu : MonoBehaviour
     [SerializeField] private GameObject creditsOverlay;
     [SerializeField] private GameObject creditsButton;
     [SerializeField] private EventSystem eventSystem;
+    [SerializeField] private AudioClip menuMusic;
 
     private AsyncOperation gameplayLoad;
 
     private void Start()
     {
+        if (menuMusic != null)
+        {
+            AudioSource music = gameObject.AddComponent<AudioSource>();
+            music.playOnAwake = false;
+            music.clip = menuMusic;
+            music.loop = true;
+            music.volume = 0.33f;
+            music.Play();
+        }
+
         if (showCreditsOnLoad)
         {
             showCreditsOnLoad = false;

@@ -15,6 +15,8 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private TMP_Text overlayText;
     [SerializeField] private IntroSequence intro;
     [SerializeField, TextArea] private string startingMessage = "Move stuff";
+    [SerializeField] private AudioClip introMusic;
+    [SerializeField] private AudioClip searchMusic;
 
     public int Day { get; private set; } = 1;
     public long GameScore { get; private set; }
@@ -65,6 +67,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
             {
                 ShowOverlay(string.Empty);
                 intro.Play(overlayText.font);
+                nightClock.PlayMusic(introMusic, loop: true);
             }
             else
             {
@@ -136,6 +139,7 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         ShowOverlay(string.Empty);
         TMP_FontAsset hisFont = intro != null && intro.HisFace != null ? intro.HisFace : overlayText.font;
         morningRecap.Show(overlayText.font, hisFont, Day + 1, GameScore);
+        nightClock.PlayMusic(searchMusic, loop: true);
     }
 
     public void ShowOverlay(string message, float durationSeconds = 0f)

@@ -37,17 +37,7 @@ public class SoundMeter : MonoBehaviour
 
     private float Capacity => Mathf.Max(1f, maxSoundPoints);
 
-    private void Awake()
-    {
-        if (dropImpactClip != null || heldImpactClip != null || boundaryImpactClip != null
-            || pickupClick != null || openableClip != null)
-        {
-            soundEffectsAudio = gameObject.AddComponent<AudioSource>();
-            soundEffectsAudio.playOnAwake = false;
-        }
-
-        Refill();
-    }
+    private void Awake() => Refill();
 
     private void OnEnable()
     {
@@ -91,13 +81,10 @@ public class SoundMeter : MonoBehaviour
     public void RecordOpenableChange(bool opened, Vector3 position) =>
         Spend(opened ? openingCost : closingCost, position, openableClip);
 
-    internal void PlayPickupSound()
-    {
-        if (pickupClick != null && soundEffectsAudio != null)
-            soundEffectsAudio.PlayOneShot(pickupClick);
-    }
+    internal void PlayPickupSound() => PlaySound(pickupClick);
 
-    internal void RecordImpact(float speed, Vector3 position, bool involvesHeldItem, bool isHeld, bool isDropImpact)
+    internal void RecordImpact(float speed, Vector3 position, bool involvesHeldItem, bool isHeld,
+        bool isDropImpact, AudioClip itemDropClip)
     {
         float cost = Mathf.Min(speed * impactPointsPerSpeed, maxImpactCost);
         bool isUnheldImpact = !involvesHeldItem && !isDropImpact;
@@ -107,7 +94,9 @@ public class SoundMeter : MonoBehaviour
             cost *= 0.5f;
 
         AudioClip clip = null;
-        if (isHeld)
+        if (isDropImpact && itemDropClip != null)
+            clip = itemDropClip;
+        else if (isHeld)
             clip = heldImpactClip;
         else if (!involvesHeldItem)
             clip = dropImpactClip;
@@ -121,8 +110,7 @@ public class SoundMeter : MonoBehaviour
         if (nightClock == null || !nightClock.IsPlayingNight)
             return;
 
-        if (boundaryImpactClip != null && soundEffectsAudio != null)
-            soundEffectsAudio.PlayOneShot(boundaryImpactClip, 0.5f);
+        PlaySound(boundaryImpactClip, 0.5f);
 
         PlaySoundWave(position, boundaryWaveColor);
     }
@@ -146,17 +134,31 @@ public class SoundMeter : MonoBehaviour
         if (spectrum != null)
             spectrum.PlayBurst(loudness);
 
-        if (clip != null && soundEffectsAudio != null)
+        if (clip != null)
         {
             // Keep light held impacts audible after the held-item cost reduction.
             float volume = clip == heldImpactClip ? Mathf.Sqrt(loudness) : loudness;
-            soundEffectsAudio.PlayOneShot(clip, volume * volumeScale);
+            PlaySound(clip, volume * volumeScale);
         }
 
         PlaySoundWave(position);
 
         if (CurrentPoints <= 0f)
             nightClock.WakeFromSound();
+    }
+
+    private void PlaySound(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null)
+            return;
+
+        if (soundEffectsAudio == null)
+        {
+            soundEffectsAudio = gameObject.AddComponent<AudioSource>();
+            soundEffectsAudio.playOnAwake = false;
+        }
+
+        soundEffectsAudio.PlayOneShot(clip, volume);
     }
 
     private void PlaySoundWave(Vector3 position, Color? color = null)

@@ -13,6 +13,7 @@ public class ItemMotion : MonoBehaviour
     [SerializeField] private Camera viewCamera;
     //align the whole root with the camera we are roating the obvject paralllel and same with the sprite render
     [SerializeField] private bool alignWithCameraOnStart  = true;
+    [SerializeField] private AudioClip dropImpactClip;
 
     private Rigidbody rb;
     private Rigidbody grabBody;
@@ -185,7 +186,7 @@ public class ItemMotion : MonoBehaviour
             Rigidbody otherBody = collision.rigidbody;
             bool involvesHeldItem = IsHeld || (otherBody != null
                 && otherBody.TryGetComponent(out ItemMotion otherItem) && otherItem.IsHeld);
-            meter.RecordImpact(impactSpeed, impactPosition, involvesHeldItem, IsHeld, isDropImpact);
+            meter.RecordImpact(impactSpeed, impactPosition, involvesHeldItem, IsHeld, isDropImpact, dropImpactClip);
         }
         Impacted?.Invoke(impactSpeed, impactPosition);
     }

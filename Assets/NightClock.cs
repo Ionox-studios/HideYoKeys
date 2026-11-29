@@ -16,7 +16,7 @@ public class NightClock : MonoBehaviour
 
     [Min(1f)] public float nightDurationSeconds = 60f;
 
-    [Tooltip("Optional Audio Source dedicated to the night's music.")]
+    [Tooltip("Optional music source. Its starting clip is the nightly hiding music.")]
     public AudioSource nightMusic;
 
     [SerializeField] private Text clockDigits;
@@ -35,6 +35,8 @@ public class NightClock : MonoBehaviour
     private int nightMinutes;
     private float elapsedSeconds;
     private bool isRunning;
+    private AudioClip hidingMusic;
+    private bool loopHidingMusic;
 
     private void Awake()
     {
@@ -52,6 +54,8 @@ public class NightClock : MonoBehaviour
 
         if (nightMusic != null)
         {
+            hidingMusic = nightMusic.clip;
+            loopHidingMusic = nightMusic.loop;
             nightMusic.playOnAwake = false;
             nightMusic.Stop();
         }
@@ -94,11 +98,23 @@ public class NightClock : MonoBehaviour
         ResetTime(startMinute);
         WokeFromSound = false;
         isRunning = true;
-        if (nightMusic != null)
-        {
-            nightMusic.Play();
-        }
+        PlayMusic(hidingMusic, loopHidingMusic);
         NightStarted?.Invoke();
+    }
+
+    internal void PlayMusic(AudioClip clip, bool loop)
+    {
+        if (nightMusic == null)
+            return;
+
+        nightMusic.loop = loop;
+        if (clip != null && nightMusic.clip == clip && nightMusic.isPlaying)
+            return;
+
+        nightMusic.Stop();
+        nightMusic.clip = clip;
+        if (clip != null)
+            nightMusic.Play();
     }
 
     internal void RestartFromMidnight() => ResetTime(0);
@@ -113,16 +129,22 @@ public class NightClock : MonoBehaviour
 
     public void EndNight() => FinishNight(false);
 
+    internal void EndNightWithMusic(AudioClip music)
+    {
+        PlayMusic(music, loop: false);
+        FinishNight(false, stopMusic: false);
+    }
+
     internal void WakeFromSound() => FinishNight(true);
 
-    private void FinishNight(bool wokeFromSound)
+    private void FinishNight(bool wokeFromSound, bool stopMusic = true)
     {
         if (!isRunning)
             return;
 
         isRunning = false;
         WokeFromSound = wokeFromSound;
-        if (nightMusic != null)
+        if (stopMusic && nightMusic != null)
             nightMusic.Stop();
 
         NightEnded?.Invoke();

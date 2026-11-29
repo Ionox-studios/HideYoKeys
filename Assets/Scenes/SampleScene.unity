@@ -7958,8 +7958,8 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: f89e8fe69273a3247abf807eb1bdfa5c, type: 3}
-  m_PlayOnAwake: 1
+  m_Resource: {fileID: 8300000, guid: e66b6e70135bf6144a44477df24b696a, type: 3}
+  m_PlayOnAwake: 0
   m_Volume: 0.331
   m_Pitch: 1
   Loop: 1
@@ -9544,6 +9544,8 @@ MonoBehaviour:
   overlayText: {fileID: 972481389}
   intro: {fileID: 537550545}
   startingMessage: Move stuff
+  introMusic: {fileID: 8300000, guid: cb288b1d992b21c45b3d3234f9e26e43, type: 3}
+  searchMusic: {fileID: 8300000, guid: 5f2c7612c812fdf49814c929f26388d1, type: 3}
 --- !u!225 &537550543
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -27616,6 +27618,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Keys Laying Female
       objectReference: {fileID: 0}
+    - target: {fileID: 7195518974746570205, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: dropImpactClip
+      value:
+      objectReference: {fileID: 8300000, guid: e3b1ec759b8dc95449ceb3cf7860f79c, type: 3}
     - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -33501,6 +33507,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Keys Laying Male
       objectReference: {fileID: 0}
+    - target: {fileID: 7195518974746570205, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
+      propertyPath: dropImpactClip
+      value:
+      objectReference: {fileID: 8300000, guid: e3b1ec759b8dc95449ceb3cf7860f79c, type: 3}
     - target: {fileID: 6220957209057556450, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -41577,6 +41587,9 @@ MonoBehaviour:
   - {fileID: 2147500025}
   - {fileID: 2147500026}
   - {fileID: 2147500027}
+  endHimMusic: {fileID: 8300000, guid: 444df18a2b581b940963e57d378be507, type: 3}
+  justiceMusic: {fileID: 8300000, guid: b27c7ad9551a0c3428430dacc37cbf68, type: 3}
+  freshStartMusic: {fileID: 8300000, guid: 0d52e6060f98b5f4c88f33da0cbccb79, type: 3}
 --- !u!1 &2147500001
 GameObject:
   m_ObjectHideFlags: 0
