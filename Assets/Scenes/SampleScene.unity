@@ -45853,7 +45853,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OfficeEnding
   nightClock: {fileID: 440042772}
   note: {fileID: 2147410120}
-  officeDoor: {fileID: 2147500009}
+  officeDoor: {fileID: 2147500010}
+  openDoorRenderer: {fileID: 2147500004}
+  hisKeys: {fileID: 7200000003609907804}
+  herKeys: {fileID: 7200000002865987312}
+  keyItemPhotos: {fileID: 2147410124}
   bedroomPhone: {fileID: 2147500030}
   keyObjects:
   - {fileID: 2147500020}
@@ -45992,7 +45996,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bba9163561a9454699be49b939de8691, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClickToRevealMemory
+  m_EditorClassIdentifier: Assembly-CSharp::OfficeDoorInteraction
   officeEnding: {fileID: 2147500000}
 --- !u!64 &2147500007
 MeshCollider:
@@ -46016,7 +46020,7 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 769575693685284129, guid: 5d76b32ea0f470d4aa4193369d930963, type: 3}
---- !u!114 &2147500008
+--- !u!114 &2147500009
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -46025,37 +46029,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 8675178997774252061}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Script: {fileID: 11500000, guid: bba9163561a9454699be49b939de8691, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Openable
-  isOpen: 0
-  onOpenChanged:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2147500010}
-        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
-        m_MethodName: Apply
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
---- !u!114 &2147500009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8675178997774252061}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+  m_EditorClassIdentifier: Assembly-CSharp::OfficeDoorInteraction
+  officeEnding: {fileID: 2147500000}
 --- !u!114 &2147500010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46070,6 +46047,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
   closedVisual: {fileID: 8675178997774252061}
   openVisual: {fileID: 2147500001}
+--- !u!64 &2147500011
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5735374643641415535}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 3009367166453509073, guid: e502f729a3ddfe847a363ec865b2c101, type: 3}
+--- !u!114 &2147500012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4600908054052247971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfc88435e3244b15a08ce16e5a0a235f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToShowNote
+  note: {fileID: 2147410120}
+  message: I can't leave
 --- !u!114 &2147500020 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
@@ -52357,6 +52370,7 @@ GameObject:
   - component: {fileID: 1254456537593770}
   - component: {fileID: 3267299604041894170}
   - component: {fileID: 4600908054052247972}
+  - component: {fileID: 2147500012}
   m_Layer: 0
   m_Name: doorway
   m_TagString: Untagged
@@ -53576,6 +53590,7 @@ GameObject:
   - component: {fileID: 6805619278400488276}
   - component: {fileID: 8592051436731184436}
   - component: {fileID: 1941280847791246945}
+  - component: {fileID: 2147500011}
   m_Layer: 0
   m_Name: door.012
   m_TagString: Untagged
@@ -60191,7 +60206,6 @@ GameObject:
   - component: {fileID: 2138697504594300676}
   - component: {fileID: 1109663239137977799}
   - component: {fileID: 2147500007}
-  - component: {fileID: 2147500008}
   - component: {fileID: 2147500009}
   - component: {fileID: 2147500010}
   m_Layer: 0

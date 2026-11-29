@@ -3,6 +3,9 @@ using UnityEngine.UI;
 
 public class ItemDescriptionNote : MonoBehaviour
 {
+    private const float StoryHoldSeconds = 1f;
+    private const float StoryFlickerSeconds = 0.7f;
+
     [SerializeField] private NightClock nightClock;
     [SerializeField] private KeyItemPhotos keyItemPhotos;
     [SerializeField] private Font descriptionFont;
@@ -15,6 +18,8 @@ public class ItemDescriptionNote : MonoBehaviour
     private Text description;
     private float hideAt;
     private string storyMessage;
+    private string alternateStoryMessage;
+    private float storyShownAt;
     private bool showingStory;
 
     private void Awake()
@@ -77,7 +82,16 @@ public class ItemDescriptionNote : MonoBehaviour
             return;
 
         if (showingStory)
+        {
             panel.localScale = Vector3.one * (1f + 0.035f * Mathf.Sin(Time.unscaledTime * 5f));
+            if (alternateStoryMessage != null)
+            {
+                float elapsed = Time.unscaledTime - storyShownAt - StoryHoldSeconds;
+                bool showAlternate = elapsed >= 0f
+                    && Mathf.Repeat(elapsed, StoryFlickerSeconds * 2f) < StoryFlickerSeconds;
+                SetStoryAppearance(showAlternate);
+            }
+        }
         else if (Time.unscaledTime >= hideAt)
         {
             Hide();
@@ -90,7 +104,7 @@ public class ItemDescriptionNote : MonoBehaviour
         Show(message, keyItemPhotos != null && keyItemPhotos.IsKeyItem(item.gameObject));
     }
 
-    private void Show(string message) => Show(message, false);
+    internal void Show(string message) => Show(message, false);
 
     private void Show(string message, bool isKeyItem)
     {
@@ -106,9 +120,10 @@ public class ItemDescriptionNote : MonoBehaviour
         note.SetActive(true);
     }
 
-    internal void SetStoryMessage(string message)
+    internal void SetStoryMessage(string message, string alternateMessage = null)
     {
         storyMessage = message;
+        alternateStoryMessage = alternateMessage;
         if (!note.activeSelf || showingStory)
             ShowStoryMessage();
     }
@@ -119,10 +134,16 @@ public class ItemDescriptionNote : MonoBehaviour
             return;
 
         showingStory = true;
-        backingImage.color = new Color32(138, 18, 31, 255);
-        paperImage.color = new Color32(244, 65, 74, 255);
-        description.text = storyMessage;
+        storyShownAt = Time.unscaledTime;
+        SetStoryAppearance(showAlternate: false);
         note.SetActive(true);
+    }
+
+    private void SetStoryAppearance(bool showAlternate)
+    {
+        backingImage.color = showAlternate ? new Color32(136, 98, 180, 255) : new Color32(138, 18, 31, 255);
+        paperImage.color = showAlternate ? new Color32(218, 192, 250, 255) : new Color32(244, 65, 74, 255);
+        description.text = showAlternate ? alternateStoryMessage : storyMessage;
     }
 
     private void Hide() => note.SetActive(false);

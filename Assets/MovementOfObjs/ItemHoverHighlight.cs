@@ -45,8 +45,13 @@ public class ItemHoverHighlight : MonoBehaviour
         if (target == null && hit != null)
         {
             GameObject clickTarget = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
-            if (clickTarget != null && clickTarget.TryGetComponent(out ClickToOpen clickToOpen) && clickToOpen.isActiveAndEnabled)
+            if (clickTarget != null &&
+                (clickTarget.TryGetComponent(out ClickToOpen clickToOpen) && clickToOpen.isActiveAndEnabled
+                 || clickTarget.TryGetComponent(out OfficeDoorInteraction officeDoor) && officeDoor.isActiveAndEnabled
+                 || clickTarget.TryGetComponent(out ClickToShowNote noteTarget) && noteTarget.isActiveAndEnabled))
+            {
                 target = clickTarget;
+            }
         }
 
         if (ReferenceEquals(hoveredItem, target)) return;

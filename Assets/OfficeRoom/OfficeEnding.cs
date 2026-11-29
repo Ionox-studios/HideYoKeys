@@ -20,7 +20,11 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 
     [SerializeField] private NightClock nightClock;
     [SerializeField] private ItemDescriptionNote note;
-    [SerializeField] private ClickToOpen officeDoor;
+    [SerializeField] private OpenVisuals officeDoor;
+    [SerializeField] private MeshRenderer openDoorRenderer;
+    [SerializeField] private GameObject hisKeys;
+    [SerializeField] private GameObject herKeys;
+    [SerializeField] private KeyItemPhotos keyItemPhotos;
     [SerializeField] private EndingPhone bedroomPhone;
     [SerializeField] private DragAndDropEvents[] keyObjects;
     [SerializeField] private AudioClip endHimMusic;
@@ -34,6 +38,9 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     private GameObject blackout;
     private TMP_Text storyText;
     private TMP_Text prompt;
+    private GameObject herKeysHalo;
+    private bool officeDoorOpen;
+    private bool memoryUnlocked;
     private int finaleStartFrame = -1;
     private bool endingShown;
     private bool returningToCredits;
@@ -50,20 +57,72 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 
     private void OnDisable() => DragAndDropEvents.ItemGrabbed -= FindKeyObject;
 
+    private void OnDestroy() => Destroy(herKeysHalo);
+
     private void FindKeyObject(DragAndDropEvents item)
     {
         if (!nightClock.IsPlayingNight || !undiscovered.Remove(item) || undiscovered.Count != 0)
             return;
 
-        officeDoor.enabled = true;
+        // When the door is closed, the panel stays hidden until her keys open it.
+        var doorColor = new MaterialPropertyBlock();
+        doorColor.SetColor("_BaseColor", new Color(0.85f, 0.015f, 0.035f));
+        openDoorRenderer.SetPropertyBlock(doorColor);
+
+        herKeysHalo = keyItemPhotos.CreateGlow(herKeys, new Color32(88, 255, 108, 255));
         note.SetStoryMessage(DoorMessage);
     }
 
-    internal void ShowMemory()
+    internal void ClickOfficeDoor()
     {
-        if (blackout != null || !nightClock.IsPlayingNight)
+        if (!nightClock.IsPlayingNight)
             return;
 
+        if (!officeDoorOpen)
+        {
+            if (OpenablePowers.Active?.CanOpen(isDrawer: false) == true)
+                note.Show("This is locked");
+            return;
+        }
+
+        if (memoryUnlocked && blackout == null)
+            ShowMemory();
+        else
+            note.Show("I don't want to go there yet");
+    }
+
+    internal void TouchOfficeDoor(GameObject item)
+    {
+        if (!nightClock.IsPlayingNight)
+            return;
+
+        if (item == hisKeys)
+        {
+            note.Show("wrong keys");
+            return;
+        }
+
+        if (item != herKeys)
+            return;
+
+        // An early key collision opens the door. The memory requires a collision after the final clue.
+        if (undiscovered.Count == 0 && !memoryUnlocked)
+        {
+            memoryUnlocked = true;
+            Destroy(herKeysHalo);
+            herKeysHalo = null;
+        }
+
+        if (!officeDoorOpen)
+        {
+            officeDoorOpen = true;
+            officeDoor.Apply(true);
+            SoundMeter.Active?.RecordOpenableChange(true, officeDoor.transform.position);
+        }
+    }
+
+    private void ShowMemory()
+    {
         DragAndDropEvents.ActiveDrag?.CancelDrag();
         gameplayUI.ShowOverlay(string.Empty);
 
@@ -146,6 +205,6 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         gameplayUI.HideOverlay();
         nightClock.RestartFromMidnight();
         nightClock.PlayMusic(endHimMusic, loop: true);
-        note.SetStoryMessage("END HIM");
+        note.SetStoryMessage("END HIM", "Turn Him In");
     }
 }

@@ -36,6 +36,7 @@ public sealed class KeyItemPhotos : MonoBehaviour
     private readonly Dictionary<GameObject, GameObject> glowingItems = new();
     private Mesh glowQuad;
     private Material glowMaterial;
+    private bool remainingKeyItemsRevealed;
 
     private void OnEnable() => DragAndDropEvents.ItemGrabbed += Reveal;
 
@@ -80,29 +81,41 @@ public sealed class KeyItemPhotos : MonoBehaviour
 
     public void RevealRemainingKeyItems()
     {
-        if (glowMaterial != null || keyItemGlowShader == null)
+        if (remainingKeyItemsRevealed)
             return;
 
-        glowMaterial = new Material(keyItemGlowShader);
-        glowQuad = new Mesh { name = "Key item glow quad" };
-        glowQuad.vertices = new[] { Vector3.zero, Vector3.right, Vector3.up, Vector3.right + Vector3.up };
-        glowQuad.uv = new[] { Vector2.zero, Vector2.right, Vector2.up, Vector2.one };
-        glowQuad.triangles = new[] { 0, 2, 1, 2, 3, 1 };
-        glowQuad.RecalculateBounds();
+        remainingKeyItemsRevealed = true;
 
         foreach (KeyItem keyItem in keyItems)
         {
             if (keyItem.item == null || discoveredItems.Contains(keyItem.item))
                 continue;
 
-            SpriteRenderer source = keyItem.item.GetComponentInChildren<SpriteRenderer>(true);
-            if (source != null && source.sprite != null)
-                glowingItems.Add(keyItem.item, CreateGlow(source));
+            GameObject glow = CreateGlow(keyItem.item);
+            if (glow != null)
+                glowingItems.Add(keyItem.item, glow);
         }
     }
 
-    private GameObject CreateGlow(SpriteRenderer source)
+    internal GameObject CreateGlow(GameObject item, Color? color = null)
     {
+        if (keyItemGlowShader == null)
+            return null;
+
+        SpriteRenderer source = item.GetComponentInChildren<SpriteRenderer>(true);
+        if (source == null || source.sprite == null)
+            return null;
+
+        if (glowMaterial == null)
+        {
+            glowMaterial = new Material(keyItemGlowShader);
+            glowQuad = new Mesh { name = "Key item glow quad" };
+            glowQuad.vertices = new[] { Vector3.zero, Vector3.right, Vector3.up, Vector3.right + Vector3.up };
+            glowQuad.uv = new[] { Vector2.zero, Vector2.right, Vector2.up, Vector2.one };
+            glowQuad.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            glowQuad.RecalculateBounds();
+        }
+
         Sprite sprite = source.sprite;
         Rect rect = sprite.rect;
         Texture2D texture = sprite.texture;
@@ -123,6 +136,8 @@ public sealed class KeyItemPhotos : MonoBehaviour
         properties.SetVector("_SpriteRect", new Vector4(rect.x / texture.width, rect.y / texture.height,
             rect.width / texture.width, rect.height / texture.height));
         properties.SetVector("_Feather", new Vector4(padding / rect.width, padding / rect.height, 0f, 0f));
+        if (color.HasValue)
+            properties.SetColor("_GlowColor", color.Value);
 
         MeshRenderer renderer = glow.GetComponent<MeshRenderer>();
         renderer.sharedMaterial = glowMaterial;
