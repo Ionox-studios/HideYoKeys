@@ -28,7 +28,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
     private Vector2 lastPointerPosition;
     private GameCursor gameCursor;
     private PointerEventData.InputButton capturedButton;
-    private int captureFrame;
+    private int pointerRebaseFrame;
 
     void Start()
     {
@@ -71,7 +71,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         {
             gameCursor = cursor;
             capturedButton = eventData.button;
-            captureFrame = Time.frameCount;
+            pointerRebaseFrame = Time.frameCount;
         }
 
         ItemScore score = GetComponent<ItemScore>();
@@ -123,7 +123,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
 
     private void LateUpdate()
     {
-        if (gameCursor == null || captureFrame == Time.frameCount) return;
+        if (gameCursor == null || pointerRebaseFrame == Time.frameCount) return;
 
         Mouse mouse = gameCursor.CapturedMouse;
         if (mouse == null || !mouse.added || Cursor.lockState != CursorLockMode.Locked)
@@ -258,15 +258,19 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         }
     }
 
-    public void OnRoomChanged(Vector3 delta, Camera newCamera)
+    internal bool TryCarryToRoom(Camera camera, Vector3 delta) => itemMotion.TryCarryToRoom(camera, delta);
+
+    internal void OnRoomChanged(Camera newCamera)
     {
-        if (ActiveDrag != this)
+        cam = newCamera;
+        contactNormals.Clear();
+        if (gameCursor != null)
         {
-            return;
+            lastPointerPosition = cam.WorldToScreenPoint(itemMotion.PhysicalGrabWorldPosition);
+            gameCursor.Position = lastPointerPosition;
+            pointerRebaseFrame = Time.frameCount;
         }
 
-        itemMotion.TranslateWhileHeld(delta);
-        contactNormals.Clear();
         ResetHorizontalDrag(lastPointerPosition);
     }
 }

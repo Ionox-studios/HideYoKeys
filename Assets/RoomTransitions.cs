@@ -30,6 +30,7 @@ public class RoomTransitions : MonoBehaviour
     public int CurrentRoom { get; private set; }
     public bool IsUnlocked { get; private set; }
     internal bool IsMovementPaused { get; set; }
+    internal Camera ViewCamera => viewCamera;
 
     internal bool IsViewing(Transform viewpoint) =>
         initialized && viewpoint != null && rooms[CurrentRoom].cameraPosition == viewpoint;
@@ -130,11 +131,13 @@ public class RoomTransitions : MonoBehaviour
 
         Vector3 destination = rooms[index].cameraPosition.position;
         Vector3 delta = destination - viewCamera.transform.position;
+        DragAndDropEvents held = DragAndDropEvents.ActiveDrag;
+        if (held != null && !held.TryCarryToRoom(viewCamera, delta)) return;
+
         viewCamera.transform.position = destination;
         CurrentRoom = index;
 
-        DragAndDropEvents held = DragAndDropEvents.ActiveDrag;
-        if (held != null) held.OnRoomChanged(delta, viewCamera);
+        if (held != null) held.OnRoomChanged(viewCamera);
         Physics.SyncTransforms();
 
         if (held != null) PlayerEnergy.Active?.SpendForRoomSwap();

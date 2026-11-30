@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 // Capture original poses after the drawers apply their initial state.
 [DefaultExecutionOrder(1)]
@@ -7,6 +8,9 @@ public class DayReset : MonoBehaviour
 {
     private const float RecoveryCheckInterval = 0.25f;
     private const float BlockedRecoveryDelay = 1f;
+    private const float BelowFloorTolerance = 0.15f;
+    private const float RecoveryFrontOffset = 1.5f;
+    private const float MinimumRecoveryMove = 0.5f;
 
     [SerializeField, Range(0f, 100f)]
     [Tooltip("Percentage of displaced items returned between days, rounded up to a whole item.")]
@@ -23,7 +27,7 @@ public class DayReset : MonoBehaviour
 
     [SerializeField, Tooltip("World height below the room floors that triggers item recovery.")]
     private float fallRecoveryHeight = -2f;
-    [SerializeField, Tooltip("Items recovered after falling below the rooms or becoming blocked from view.")]
+    [SerializeField, Tooltip("Items recovered after falling below the rooms or becoming unreachable by the pointer.")]
     private GameObject[] fallRecoveryItems;
 
     private struct ItemOrigin
@@ -37,19 +41,35 @@ public class DayReset : MonoBehaviour
     private sealed class RecoveryItem
     {
         public ItemOrigin origin;
-        public ItemScore score;
+        public Collider[] colliders;
+        public ItemMotion motion;
+        public EndingPhone phone;
+        public ScoreZone lastRoom;
         public float nextVisibilityCheck;
         public float blockedSince = -1f;
     }
 
+    private static readonly Vector3[] RecoveryOffsets =
+    {
+        Vector3.zero, Vector3.right, Vector3.left, Vector3.forward, Vector3.back, Vector3.up
+    };
+
     private readonly List<ItemOrigin> origins = new();
     private readonly List<ItemOrigin> displaced = new();
     private readonly List<RecoveryItem> recoveryItems = new();
+    private readonly List<RaycastResult> pointerHits = new();
+    private PointerEventData recoveryPointer;
+    private EventSystem recoveryEventSystem;
+    private CanvasGroup gameplayOverlay;
     private DrawerContents[] drawers;
     private ItemOrigin keysOrigin;
 
+    private bool IsPointerRecoveryPaused => roomTransitions.IsMovementPaused
+        || (gameplayOverlay != null && gameplayOverlay.isActiveAndEnabled && gameplayOverlay.blocksRaycasts);
+
     private void Start()
     {
+        gameplayOverlay = GetComponent<CanvasGroup>();
         drawers = FindObjectsByType<DrawerContents>();
         keyStartPoints.RemoveAll(point => point == null);
         foreach (DragAndDropEvents item in FindObjectsByType<DragAndDropEvents>())
@@ -59,7 +79,16 @@ public class DayReset : MonoBehaviour
 
             ItemOrigin origin = CaptureOrigin(item);
             if (fallRecoveryItems != null && System.Array.IndexOf(fallRecoveryItems, item.gameObject) >= 0)
-                recoveryItems.Add(new RecoveryItem { origin = origin, score = item.GetComponent<ItemScore>() });
+            {
+                recoveryItems.Add(new RecoveryItem
+                {
+                    origin = origin,
+                    colliders = item.GetComponentsInChildren<Collider>(true),
+                    motion = item.GetComponent<ItemMotion>(),
+                    phone = item.GetComponent<EndingPhone>(),
+                    lastRoom = ScoreZone.FindRoom(origin.position)
+                });
+            }
 
             if (item.gameObject == mainKeys && (livingRoomKeyStartPoint != null || keyStartPoints.Count > 0))
                 keysOrigin = origin;
@@ -77,15 +106,23 @@ public class DayReset : MonoBehaviour
         {
             RecoveryItem recovery = recoveryItems[i];
             ItemOrigin origin = recovery.origin;
-            if (origin.item == null || origin.body == null || !origin.item.gameObject.activeInHierarchy
-                || origin.body.isKinematic)
+            if (origin.item == null || origin.body == null || !origin.item.gameObject.activeInHierarchy)
             {
                 recovery.blockedSince = -1f;
                 continue;
             }
 
-            // A height check catches fast throws that could skip a trigger collider.
-            if (origin.body.position.y >= fallRecoveryHeight && !ShouldRecoverBlockedItem(recovery))
+            // Remember where the item was before it slipped beyond the room's bounds.
+            ScoreZone room = ScoreZone.FindRoom(origin.body.position);
+            if (room != null)
+                recovery.lastRoom = room;
+
+            // The floor can be excluded from pointer raycasts, so height also catches falls
+            // straight through the floor even when the item still gets a pointer hit.
+            float height = origin.body.position.y;
+            bool fell = !origin.body.isKinematic && (height < fallRecoveryHeight
+                || (recovery.lastRoom != null && height < recovery.lastRoom.Bottom - BelowFloorTolerance));
+            if (!fell && !ShouldRecoverBlockedItem(recovery))
                 continue;
 
             foreach (ScoreZone zone in ScoreZone.ActiveZones)
@@ -96,10 +133,8 @@ public class DayReset : MonoBehaviour
                 if (DragAndDropEvents.ActiveDrag == origin.item)
                     origin.item.CancelDrag();
 
-                // Give each item space if both are returned at once.
-                float offset = (i - (recoveryItems.Count - 1) * 0.5f) * 0.5f;
-                origin.position = zone.Center + Vector3.right * offset;
-                MoveItem(origin);
+                RecoverNearFrontCenter(recovery, zone, i);
+                recovery.lastRoom = zone;
                 recovery.blockedSince = -1f;
                 recovery.nextVisibilityCheck = Time.fixedTime + RecoveryCheckInterval;
                 break;
@@ -110,19 +145,31 @@ public class DayReset : MonoBehaviour
     private bool ShouldRecoverBlockedItem(RecoveryItem recovery)
     {
         float now = Time.fixedTime;
-        if (DragAndDropEvents.ActiveDrag == recovery.origin.item || roomTransitions.IsMovementPaused)
+        Camera camera = roomTransitions.ViewCamera;
+        EventSystem eventSystem = EventSystem.current;
+        if (DragAndDropEvents.ActiveDrag != null || IsPointerRecoveryPaused
+            || camera == null || !camera.isActiveAndEnabled || eventSystem == null
+            || (recovery.lastRoom != null && !roomTransitions.IsViewing(recovery.lastRoom.VisibilityViewpoint)))
         {
             recovery.blockedSince = -1f;
-            recovery.nextVisibilityCheck = now + RecoveryCheckInterval;
             return false;
         }
 
-        if (recovery.score == null || now < recovery.nextVisibilityCheck)
+        if (now < recovery.nextVisibilityCheck)
             return false;
 
         recovery.nextVisibilityCheck = now + RecoveryCheckInterval;
-        Transform viewpoint = recovery.score.CurrentRoom?.VisibilityViewpoint;
-        if (!roomTransitions.IsViewing(viewpoint) || !recovery.score.CheckHidden(null, viewpoint))
+        // A closed drawer restores its own contents when it opens.
+        foreach (DrawerContents drawer in drawers)
+        {
+            if (drawer != null && drawer.TryGetStoredOpenPosition(recovery.origin.item, out _))
+            {
+                recovery.blockedSince = -1f;
+                return false;
+            }
+        }
+
+        if (CanClick(recovery, camera, eventSystem))
         {
             recovery.blockedSince = -1f;
             return false;
@@ -133,6 +180,123 @@ public class DayReset : MonoBehaviour
             recovery.blockedSince = now;
 
         return now - recovery.blockedSince >= BlockedRecoveryDelay;
+    }
+
+    private bool CanClick(RecoveryItem recovery, Camera camera, EventSystem eventSystem)
+    {
+        DragAndDropEvents item = recovery.origin.item;
+        bool canDrag = item.isActiveAndEnabled && !item.IsFurnitureLocked
+            && recovery.motion != null && recovery.motion.isActiveAndEnabled && !recovery.motion.IsHeld;
+        bool canUsePhone = recovery.phone != null && recovery.phone.isActiveAndEnabled;
+        if (!canDrag && !canUsePhone)
+            return false;
+
+        if (recoveryEventSystem != eventSystem)
+        {
+            recoveryEventSystem = eventSystem;
+            recoveryPointer = new PointerEventData(eventSystem);
+        }
+        recoveryPointer.displayIndex = camera.targetDisplay;
+
+        Vector3 right = camera.transform.right;
+        Vector3 up = camera.transform.up;
+        foreach (Collider shape in recovery.colliders)
+        {
+            if (shape == null || !shape.enabled || !shape.gameObject.activeInHierarchy)
+                continue;
+
+            Bounds bounds = shape.bounds;
+            Vector3 extents = bounds.extents;
+            Vector3 across = right * (0.6f * (Mathf.Abs(right.x) * extents.x
+                + Mathf.Abs(right.y) * extents.y + Mathf.Abs(right.z) * extents.z));
+            Vector3 vertical = up * (0.6f * (Mathf.Abs(up.x) * extents.x
+                + Mathf.Abs(up.y) * extents.y + Mathf.Abs(up.z) * extents.z));
+
+            // Probe the center and surrounding points so a partially exposed item stays put.
+            for (int y = -1; y <= 1; y++)
+            {
+                for (int x = -1; x <= 1; x++)
+                {
+                    Vector3 screen = camera.WorldToScreenPoint(bounds.center + across * x + vertical * y);
+                    if (screen.z <= camera.nearClipPlane || screen.z >= camera.farClipPlane
+                        || !camera.pixelRect.Contains(screen))
+                        continue;
+
+                    // RaycastAll returns the same sorted hits used by the input module.
+                    recoveryPointer.position = screen;
+                    eventSystem.RaycastAll(recoveryPointer, pointerHits);
+                    GameObject hit = pointerHits.Count > 0 ? pointerHits[0].gameObject : null;
+                    if (hit != null && (canDrag && ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit) == item.gameObject
+                        || canUsePhone && ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit) == item.gameObject))
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private void RecoverNearFrontCenter(RecoveryItem recovery, ScoreZone zone, int index)
+    {
+        ItemOrigin spawn = recovery.origin;
+        Vector3 failedPosition = spawn.body.position;
+        Camera camera = roomTransitions.ViewCamera;
+        Transform viewpoint = camera != null ? camera.transform : zone.VisibilityViewpoint;
+        Vector3 forward = Vector3.ProjectOnPlane(viewpoint.forward, Vector3.up).normalized;
+        Vector3 right = Vector3.ProjectOnPlane(viewpoint.right, Vector3.up).normalized;
+        // Give each item space if both are returned at once.
+        float offset = (index - (recoveryItems.Count - 1) * 0.5f) * 0.5f;
+        Vector3 center = zone.Center - forward * RecoveryFrontOffset + right * offset;
+        EventSystem eventSystem = EventSystem.current;
+        bool canCheckPointer = !IsPointerRecoveryPaused && camera != null && camera.isActiveAndEnabled
+            && eventSystem != null;
+        Vector3? fallback = null;
+        Vector3? clearFallback = null;
+
+        foreach (Vector3 nearby in RecoveryOffsets)
+        {
+            Vector3 position = center + right * nearby.x + Vector3.up * nearby.y + forward * nearby.z;
+            Vector3 horizontalMove = Vector3.ProjectOnPlane(position - failedPosition, Vector3.up);
+            // Drop the item somewhere else if it failed directly below a candidate.
+            if (!zone.Contains(position) || horizontalMove.sqrMagnitude < MinimumRecoveryMove * MinimumRecoveryMove)
+                continue;
+
+            fallback ??= position;
+            spawn.position = position;
+            MoveItem(spawn);
+            Physics.SyncTransforms();
+            if (!HasSpawnClearance(recovery))
+                continue;
+
+            clearFallback ??= position;
+            if (!canCheckPointer || CanClick(recovery, camera, eventSystem))
+                return;
+        }
+
+        spawn.position = clearFallback ?? fallback ?? zone.Center;
+        MoveItem(spawn);
+        Physics.SyncTransforms();
+    }
+
+    private static bool HasSpawnClearance(RecoveryItem recovery)
+    {
+        foreach (Collider shape in recovery.colliders)
+        {
+            if (shape == null || !shape.enabled || shape.isTrigger || !shape.gameObject.activeInHierarchy)
+                continue;
+
+            Bounds bounds = shape.bounds;
+            foreach (Collider hit in Physics.OverlapBox(bounds.center, bounds.extents,
+                Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.attachedRigidbody != recovery.origin.body
+                    && Physics.ComputePenetration(shape, shape.transform.position, shape.transform.rotation,
+                        hit, hit.transform.position, hit.transform.rotation, out _, out _))
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     public void PlaceKeysForDay(int day)
