@@ -27,7 +27,7 @@ public sealed class CreditsScreen : MonoBehaviour, IPointerClickHandler
 
         AddLabel("Team", 96, 354, 440, 640, 29, TeamCredits);
         AddLabel("Sound & assets", 566, 354, 510, 640, 27, AssetCredits(), links: true);
-        AddLabel("Music", 1110, 354, 714, 680, 27, MusicCredits(), links: true);
+        AddLabel("Music", 1110, 354, 768, 680, 27, MusicCredits(), links: true);
         FitArtwork();
     }
 
