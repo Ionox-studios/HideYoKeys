@@ -1,15 +1,18 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(2)]
 [RequireComponent(typeof(CanvasGroup))]
 [RequireComponent(typeof(DayReset))]
 [RequireComponent(typeof(MorningRecap))]
 [RequireComponent(typeof(PolaroidEnding))]
-public class GameplayUI : MonoBehaviour, IPointerClickHandler
+public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandler
 {
-    private enum DayPhase { Introduction, Night, Morning, Ending }
+    private enum DayPhase { Introduction, Night, Morning, EndingTransition, Ending }
+
+    private const float WakeUpSeconds = 1f;
 
     [SerializeField] private NightClock nightClock;
     [Tooltip("Defaults to the TextMeshPro UI label under this panel.")]
@@ -20,6 +23,10 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     [SerializeField] private AudioClip searchMusic;
     [SerializeField] private PolaroidEnding scoreFailEnding;
     [SerializeField] private AudioClip scoreFailMusic;
+    [SerializeField] private RoomTransitions roomTransitions;
+    [SerializeField] private Transform bedroomViewpoint;
+    [SerializeField] private SpriteRenderer bedroomHead;
+    [SerializeField] private Sprite awakeHeadSprite;
 
     public int Day { get; private set; } = 1;
     public long GameScore { get; private set; } = 2;
@@ -31,6 +38,8 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
     private AudioClip endingMusic;
     private OfficeEnding officeEnding;
     private float hideAt;
+    private float wakeUpEndsAt;
+    private Sprite sleepingHeadSprite;
     private DayPhase phase;
     private bool showMorningResult;
     private bool returningToCredits;
@@ -97,12 +106,19 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
             nightClock.NightEnded -= QueueMorningResult;
         }
 
+        FinishWakeUp();
         HideOverlay();
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (wakeUpEndsAt > 0f || (phase == DayPhase.Morning && !morningRecap.CanContinue))
+            eventData.eligibleForClick = false;
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (phase == DayPhase.Night || !overlay.blocksRaycasts || !nightClock.isActiveAndEnabled
+        if (phase is DayPhase.Night or DayPhase.EndingTransition || !overlay.blocksRaycasts || !nightClock.isActiveAndEnabled
             || eventData.button != PointerEventData.InputButton.Left)
         {
             return;
@@ -122,6 +138,9 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
         if (phase == DayPhase.Morning)
         {
+            if (!morningRecap.CanContinue)
+                return;
+
             dayReset.ReturnMovedItems();
             Day++;
         }
@@ -136,20 +155,11 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
     private void LateUpdate()
     {
-        if (showMorningResult)
+        if (showMorningResult && Time.unscaledTime >= wakeUpEndsAt)
         {
             showMorningResult = false;
-            SceneScore.RefreshItems();
-            GameScore += morningRecap.Record(Day, nightClock.WokeFromSound);
-            if (GameScore <= 0)
-            {
-                ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
-            }
-            else
-            {
-                phase = DayPhase.Morning;
-                ShowMorningRecap();
-            }
+            FinishWakeUp();
+            ShowMorningResult();
         }
 
         if (Time.unscaledTime >= hideAt)
@@ -166,19 +176,35 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
         nightClock.PlayMusic(searchMusic, loop: true);
     }
 
-    internal void ShowPolaroidEnding(PolaroidEnding ending, AudioClip music)
+    internal bool TryBeginBedroomEnding()
+    {
+        if (phase != DayPhase.Night || !nightClock.IsPlayingNight || roomTransitions == null
+            || !roomTransitions.IsViewing(bedroomViewpoint))
+            return false;
+
+        phase = DayPhase.EndingTransition;
+        DragAndDropEvents.ActiveDrag?.CancelDrag();
+        roomTransitions.IsMovementPaused = true;
+        ShowOverlay(string.Empty);
+        if (TryGetComponent(out Image background))
+            background.color = Color.clear;
+        return true;
+    }
+
+    internal void ShowPolaroidEnding(PolaroidEnding ending, AudioClip music, bool startMusic = true)
     {
         activeEnding = ending;
         endingMusic = music;
         phase = DayPhase.Ending;
-        ShowActiveEnding();
+        ShowActiveEnding(startMusic);
     }
 
-    private void ShowActiveEnding()
+    private void ShowActiveEnding(bool startMusic = true)
     {
         ShowOverlay(string.Empty);
         activeEnding.Show(overlayText.font, intro);
-        nightClock.PlayMusic(endingMusic, loop: false);
+        if (startMusic)
+            nightClock.PlayMusic(endingMusic, loop: false);
     }
 
     public void ShowOverlay(string message, float durationSeconds = 0f)
@@ -212,10 +238,51 @@ public class GameplayUI : MonoBehaviour, IPointerClickHandler
 
     private void QueueMorningResult()
     {
-        if (officeEnding != null && officeEnding.isActiveAndEnabled && officeEnding.TryShowFinalNightEnding())
+        if (phase == DayPhase.EndingTransition)
             return;
 
         DragAndDropEvents.ActiveDrag?.CancelDrag();
         showMorningResult = true;
+
+        if (nightClock.WokeFromSound && roomTransitions != null && roomTransitions.IsViewing(bedroomViewpoint)
+            && bedroomHead != null && awakeHeadSprite != null)
+        {
+            sleepingHeadSprite = bedroomHead.sprite;
+            bedroomHead.sprite = awakeHeadSprite;
+            wakeUpEndsAt = Time.unscaledTime + WakeUpSeconds;
+            roomTransitions.IsMovementPaused = true;
+            ShowOverlay(string.Empty);
+            overlay.alpha = 0f; // Keep the bedroom visible while the overlay blocks clicks.
+        }
+    }
+
+    private void FinishWakeUp()
+    {
+        if (wakeUpEndsAt == 0f)
+            return;
+
+        wakeUpEndsAt = 0f;
+        if (bedroomHead != null)
+            bedroomHead.sprite = sleepingHeadSprite;
+        if (roomTransitions != null)
+            roomTransitions.IsMovementPaused = false;
+    }
+
+    private void ShowMorningResult()
+    {
+        if (officeEnding != null && officeEnding.isActiveAndEnabled && officeEnding.TryShowFinalNightEnding())
+            return;
+
+        SceneScore.RefreshItems();
+        GameScore += morningRecap.Record(Day, nightClock.WokeFromSound);
+        if (GameScore <= 0)
+        {
+            ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
+        }
+        else
+        {
+            phase = DayPhase.Morning;
+            ShowMorningRecap();
+        }
     }
 }

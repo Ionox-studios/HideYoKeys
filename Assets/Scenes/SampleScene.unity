@@ -3574,11 +3574,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
-  m_ScreenMatchMode: 0
+  m_ReferenceResolution: {x: 1690, y: 950}
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -9761,6 +9761,8 @@ GameObject:
   - component: {fileID: 537550547}
   - component: {fileID: 537550548}
   - component: {fileID: 537550549}
+  - component: {fileID: 537550550}
+  - component: {fileID: 537550551}
   m_Layer: 5
   m_Name: INtroAndClosingUI
   m_TagString: Untagged
@@ -9846,6 +9848,10 @@ MonoBehaviour:
   searchMusic: {fileID: 8300000, guid: 5f2c7612c812fdf49814c929f26388d1, type: 3}
   scoreFailEnding: {fileID: 537550547}
   scoreFailMusic: {fileID: 8300000, guid: 8d21a40e00cb2db419d4611b38af6822, type: 3}
+  roomTransitions: {fileID: 1741609022}
+  bedroomViewpoint: {fileID: 1438465259}
+  bedroomHead: {fileID: 1486676176553391114}
+  awakeHeadSprite: {fileID: -218296116175085324, guid: 5c8d1670f387bc74d85adba19be50b3a, type: 3}
 --- !u!225 &537550543
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -9882,6 +9888,10 @@ MonoBehaviour:
   - {fileID: 1417015833}
   - {fileID: 1538510994}
   - {fileID: 1724574386}
+  fallRecoveryHeight: -2
+  fallRecoveryItems:
+  - {fileID: 7200000002865987312}
+  - {fileID: 7000000003993650720}
 --- !u!114 &537550545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9914,20 +9924,20 @@ MonoBehaviour:
   - roomName: Living Room
     zone: {fileID: 7100000000000000023}
     cameraPosition: {fileID: 0}
-  - roomName: Bedroom
-    zone: {fileID: 7100000000000000015}
-    cameraPosition: {fileID: 0}
-  - roomName: Office
-    zone: {fileID: 7100000000000000019}
-    cameraPosition: {fileID: 0}
-  - roomName: Kitchen
-    zone: {fileID: 7100000000000000011}
-    cameraPosition: {fileID: 0}
   - roomName: Bathroom
     zone: {fileID: 7100000000000000003}
     cameraPosition: {fileID: 0}
   - roomName: Laundry Room
     zone: {fileID: 7100000000000000007}
+    cameraPosition: {fileID: 0}
+  - roomName: Kitchen
+    zone: {fileID: 7100000000000000011}
+    cameraPosition: {fileID: 0}
+  - roomName: Bedroom
+    zone: {fileID: 7100000000000000015}
+    cameraPosition: {fileID: 0}
+  - roomName: Office
+    zone: {fileID: 7100000000000000019}
     cameraPosition: {fileID: 0}
   wokeLine: I was awoken by a sound.
   sleptLine: I slept the whole night through.
@@ -10008,6 +10018,47 @@ MonoBehaviour:
   opening: "<b>Local man, 29, was recently sentenced to <i>{0}</i> years in prison. He attempted to plead insanity, saying that his recently deceased cat, Ghostie, told him to do it. Recently, he claimed sightings of his dead wife and cat inside the prison.</b>"
   closing: "<b>He has been placed under psychiatric care after a few attempts of suicide. Local and infamously unreliable psychic, Karma, has denied these claims, saying that the woman and her cat are currently exploring the world</b>"
   useHerFont: 1
+--- !u!114 &537550550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537550538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8528ee702d4a9494186c280c08378e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PolaroidEnding
+  pictures:
+  - {fileID: 2800000, guid: 47cbf86092899e548a5909a91c29e7da, type: 3}
+  - {fileID: 2800000, guid: e2767175c8b0fd24d910f43afc54bfed, type: 3}
+  - {fileID: 2800000, guid: 74b285d3cbbd87549a8073c247ccbb0f, type: 3}
+  opening: "<b>LOCAL MAN, 29, KILLED BY {0}\nHis house was found in a state of disarray and evidence for a grisly murder was found inside the house. The body of a missing woman and a cat was recovered in the basement and immediately turned into the medical examiner.</b>"
+  closing: "<b>The neighbors reported that they were surprised. The couple seemed quiet and to themselves and no one suspected anything odd \u2013 other than that the deceased woman was an avid fan of the merchandise, Sayonara Neko-chan, and her impressively large and rare collection was found in the basement.</b>"
+  useHerFont: 1
+  useRedText: 1
+  backgroundColor: {r: 0.28, g: 0.012, b: 0.028, a: 1}
+--- !u!114 &537550551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537550538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9821880f2be941bda89ccb9f118f8b36, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MurderEnding
+  blanket: {fileID: 8394587484412989164}
+  stainShader: {fileID: 4800000, guid: 1b18fd37d54b43f8a6a9b597cd83d68b, type: 3}
+  head: {fileID: 1486676176553391114}
+  deadFace: {fileID: -1594749565932463671, guid: 7795070d7b2d08d4da2e586be70fc8e0, type: 3}
+  nightClock: {fileID: 440042772}
+  reversedDrop: {fileID: 8300000, guid: 34db65d6650c4035844be47cd405de3c, type: 3}
+  music: {fileID: 8300000, guid: 6e2d2566251f668459a4f171f528ba50, type: 3}
+  polaroids: {fileID: 537550550}
 --- !u!1001 &537674987
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -45893,6 +45944,7 @@ MonoBehaviour:
   prisonEnding: {fileID: 537550549}
   worseEnding: {fileID: 537550548}
   freshStartMusic: {fileID: 8300000, guid: 0d52e6060f98b5f4c88f33da0cbccb79, type: 3}
+  murderEnding: {fileID: 537550551}
 --- !u!1 &2147500001
 GameObject:
   m_ObjectHideFlags: 0

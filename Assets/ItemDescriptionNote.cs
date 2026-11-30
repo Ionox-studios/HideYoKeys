@@ -3,6 +3,8 @@ using UnityEngine.UI;
 
 public class ItemDescriptionNote : MonoBehaviour
 {
+    internal static readonly Color32 AlternateStoryPaperColor = new Color32(218, 192, 250, 255);
+
     private const float StoryHoldSeconds = 1f;
     private const float StoryFlickerSeconds = 0.7f;
 
@@ -142,7 +144,7 @@ public class ItemDescriptionNote : MonoBehaviour
     private void SetStoryAppearance(bool showAlternate)
     {
         backingImage.color = showAlternate ? new Color32(136, 98, 180, 255) : new Color32(138, 18, 31, 255);
-        paperImage.color = showAlternate ? new Color32(218, 192, 250, 255) : new Color32(244, 65, 74, 255);
+        paperImage.color = showAlternate ? AlternateStoryPaperColor : new Color32(244, 65, 74, 255);
         description.text = showAlternate ? alternateStoryMessage : storyMessage;
     }
 

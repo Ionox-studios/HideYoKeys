@@ -13,6 +13,8 @@ public sealed class PolaroidEnding : MonoBehaviour
     [SerializeField, TextArea] private string opening = string.Empty;
     [SerializeField, TextArea] private string closing = string.Empty;
     [SerializeField] private bool useHerFont;
+    [SerializeField] private bool useRedText;
+    [SerializeField] private Color backgroundColor = Color.black;
 
     private GameObject background;
     private CanvasGroup[] photos;
@@ -25,8 +27,10 @@ public sealed class PolaroidEnding : MonoBehaviour
     private float startedAt;
 
     internal bool CanContinue { get; private set; }
+    internal Color BackgroundColor => backgroundColor;
 
     internal void FormatOpening(long value) => formattedOpening = string.Format(opening, value);
+    internal void FormatOpening(string value) => formattedOpening = string.Format(opening, value);
 
     internal void Show(TMP_FontAsset uiFont, IntroSequence intro)
     {
@@ -80,14 +84,15 @@ public sealed class PolaroidEnding : MonoBehaviour
     {
         RectTransform panel = CreateRegion("Polaroid ending", transform, Vector2.zero, Vector2.one);
         background = panel.gameObject;
-        panel.gameObject.AddComponent<Image>().color = Color.black;
+        panel.gameObject.AddComponent<Image>().color = backgroundColor;
 
         TMP_FontAsset storyFont = (useHerFont ? intro?.HerFace : intro?.HisFace) ?? uiFont;
-        Color32 storyColor = useHerFont ? new(124, 182, 255, 255) : new(255, 114, 114, 255);
+        Color32 storyColor = useHerFont && !useRedText ? new(124, 182, 255, 255) : new(255, 114, 114, 255);
+        float storyMaxFontSize = useHerFont ? IntroSequence.HerStoryMaxFontSize : IntroSequence.HisStoryMaxFontSize;
         openingText = CreateLabel("Opening", panel, new(0.08f, 0.74f), new(0.92f, 0.97f),
-            storyFont, storyColor, 28f, TextAlignmentOptions.Center);
+            storyFont, storyColor, storyMaxFontSize, TextAlignmentOptions.Center);
         closingText = CreateLabel("Closing", panel, new(0.08f, 0.09f), new(0.92f, 0.28f),
-            storyFont, storyColor, 28f, TextAlignmentOptions.Center);
+            storyFont, storyColor, storyMaxFontSize, TextAlignmentOptions.Center);
         closingText.text = closing;
         prompt = CreateLabel("Continue prompt", panel, new(0.1f, 0.02f), new(0.9f, 0.08f),
             uiFont, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);

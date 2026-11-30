@@ -32,7 +32,7 @@ public class ProtectionZone : MonoBehaviour
         if (officeEnding != null && officeEnding.ProtectionLifted)
         {
             if (!isDragged && body.TryGetComponent(out DragAndDropEvents droppedItem))
-                officeEnding.CheckRevengeDrop(droppedItem);
+                officeEnding.CheckRevengeDrop(droppedItem, zone);
             return;
         }
 

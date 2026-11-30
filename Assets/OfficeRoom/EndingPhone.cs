@@ -6,13 +6,12 @@ public sealed class EndingPhone : MonoBehaviour, IPointerClickHandler
 {
     private OfficeEnding officeEnding;
 
-    internal void MakeAvailable(OfficeEnding ending, DayReset dayReset)
+    internal void MakeAvailable(OfficeEnding ending, DayReset dayReset, KeyItemPhotos keyItemPhotos)
     {
         var drag = GetComponent<DragAndDropEvents>();
         dayReset.ReturnItem(drag);
         drag.enabled = false;
-        foreach (SpriteRenderer sprite in GetComponentsInChildren<SpriteRenderer>(true))
-            sprite.color = new Color(1f, 0.28f, 0.32f, sprite.color.a);
+        keyItemPhotos.CreateGlow(gameObject, ItemDescriptionNote.AlternateStoryPaperColor);
 
         officeEnding = ending;
         enabled = true;

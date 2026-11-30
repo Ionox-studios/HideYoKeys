@@ -8,6 +8,7 @@ using static OverlayLayout;
 public class MorningRecap : MonoBehaviour
 {
     private const int DailyScoreIncrease = 250;
+    private const float ContinueDelaySeconds = 1f;
 
     [Serializable]
     private class SearchRoom
@@ -68,6 +69,7 @@ public class MorningRecap : MonoBehaviour
     private int messBonus;
     private int keyBonus;
     private int drawerBonus;
+    private int noticeChange;
     private int FinalScore => itemScore + searchBonus + messBonus + keyBonus + drawerBonus;
     private string sleepResult;
     private string searchResult;
@@ -80,6 +82,9 @@ public class MorningRecap : MonoBehaviour
     private TMP_Text scoreText;
     private TMP_Text thresholdText;
     private TMP_Text prompt;
+    private float continueAt;
+
+    internal bool CanContinue { get; private set; }
 
     internal void CaptureStart()
     {
@@ -146,9 +151,8 @@ public class MorningRecap : MonoBehaviour
         int score = FinalScore;
         finalReaction = GetScoreReaction(score)?.line;
         var (minimum, maximum) = GetScoreThresholds(day);
-        if (score < minimum)
-            return -1;
-        return score > maximum ? 1 : 0;
+        noticeChange = score < minimum ? -1 : score > maximum ? 1 : 0;
+        return noticeChange;
     }
 
     private static (long minimum, long maximum) GetScoreThresholds(int day)
@@ -182,20 +186,40 @@ public class MorningRecap : MonoBehaviour
         recapText.text = string.IsNullOrEmpty(searchResult) ? keyResult : $"{searchResult}\n\n{keyResult}";
         if (!string.IsNullOrWhiteSpace(finalReaction))
             recapText.text += $"\n\n{finalReaction}";
-        string drawerScore = drawerBonus > 0 ? $"  +  Drawer {drawerBonus}" : string.Empty;
+        string drawerScore = drawerBonus > 0 ? $"  +  Keys in a drawer bonus {drawerBonus}" : string.Empty;
+        string noticeMessage = noticeChange switch
+        {
+            -1 => "There was not much mess, and he notices you less.",
+            1 => "This was a huge mess, and he's more aware of you.",
+            _ => "He is not more or less sure he's being haunted."
+        };
         scoreText.text = $"Final score {FinalScore}\n"
-            + $"Items {itemScore}  +  Room search {searchBonus}  +  Room mess {messBonus}  +  Hidden keys {keyBonus}{drawerScore}\n"
-            + $"His notice of you is now {notice}";
+            + $"Total item mess {itemScore}  +  Rooms he had to search to find his keys {searchBonus}\n"
+            + $"Mess in those rooms {messBonus}  +  Hidden keys bonus {keyBonus}{drawerScore}\n"
+            + $"\n{noticeMessage} His notice is now {notice}.";
         var (minimum, maximum) = GetScoreThresholds(day);
         thresholdText.text = $"Day {day} thresholds   |   Below {minimum:N0} loses 1 notice"
             + $"   |   {minimum:N0} to {maximum:N0} holds   |   Above {maximum:N0} gains 1 notice";
         prompt.text = $"Click to start Day {day + 1}";
+        prompt.gameObject.SetActive(false);
+        CanContinue = false;
+        continueAt = Time.unscaledTime + ContinueDelaySeconds;
     }
 
     internal void Hide()
     {
+        CanContinue = false;
         if (background != null)
             background.SetActive(false);
+    }
+
+    private void Update()
+    {
+        if (CanContinue || background == null || !background.activeInHierarchy || Time.unscaledTime < continueAt)
+            return;
+
+        CanContinue = true;
+        prompt.gameObject.SetActive(true);
     }
 
     private ScoreZone GetKeysRoom(out bool inDrawer)

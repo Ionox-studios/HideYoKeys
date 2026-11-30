@@ -9,7 +9,6 @@ using UnityEngine.UI;
 public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 {
     private const string DoorMessage = "Something is wrong. I'm remembering. The door in the office.";
-    private const string Revenge = "Revenge....\nFreedom....\nIt's finally over";
     private const string Memory = "Oh god down here is that.... my body.\n"
         + "I remember everything.\n"
         + "He... killed me.\n\n"
@@ -33,6 +32,7 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     [SerializeField] private PolaroidEnding prisonEnding;
     [SerializeField] private PolaroidEnding worseEnding;
     [SerializeField] private AudioClip freshStartMusic;
+    [SerializeField] private MurderEnding murderEnding;
 
     private readonly HashSet<DragAndDropEvents> undiscovered = new();
     private GameplayUI gameplayUI;
@@ -45,7 +45,6 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     private bool memoryUnlocked;
     private int finaleStartFrame = -1;
     private bool endingShown;
-    private bool returningToCredits;
 
     private void Awake()
     {
@@ -143,10 +142,10 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 
     internal bool ProtectionLifted => finaleStartFrame >= 0;
 
-    internal void CheckRevengeDrop(DragAndDropEvents item)
+    internal void CheckRevengeDrop(DragAndDropEvents item, BoxCollider zone)
     {
-        if (nightClock.IsPlayingNight && item.LastDropFrame >= finaleStartFrame)
-            ShowEnding(Revenge, intro?.HerFace, new Color32(255, 65, 76, 255), endHimMusic);
+        if (ProtectionLifted && !endingShown && item.LastDropFrame >= finaleStartFrame && murderEnding != null)
+            endingShown = murderEnding.TryPlay(item, zone);
     }
 
     internal void CallPolice()
@@ -175,19 +174,6 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         return true;
     }
 
-    private void ShowEnding(string message, TMP_FontAsset font, Color32 color, AudioClip music)
-    {
-        endingShown = true;
-        DragAndDropEvents.ActiveDrag?.CancelDrag();
-        gameplayUI.ShowOverlay(string.Empty);
-        nightClock.EndNightWithMusic(music);
-        blackout.SetActive(true);
-        storyText.font = font ?? prompt.font;
-        storyText.color = color;
-        storyText.text = message;
-        prompt.text = "Click to return to credits";
-    }
-
     private void Update()
     {
         if (!endingShown && blackout != null && blackout.activeSelf)
@@ -196,20 +182,13 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (blackout == null || !blackout.activeSelf || eventData.button != PointerEventData.InputButton.Left)
+        if (endingShown || blackout == null || !blackout.activeSelf || eventData.button != PointerEventData.InputButton.Left)
             return;
-
-        if (endingShown)
-        {
-            if (!returningToCredits)
-                returningToCredits = MainMenu.ReturnToCredits();
-            return;
-        }
 
         blackout.SetActive(false);
         finaleStartFrame = Time.frameCount;
         if (bedroomPhone != null)
-            bedroomPhone.MakeAvailable(this, GetComponent<DayReset>());
+            bedroomPhone.MakeAvailable(this, GetComponent<DayReset>(), keyItemPhotos);
         gameplayUI.HideOverlay();
         nightClock.RestartFromMidnight();
         nightClock.PlayMusic(endHimMusic, loop: true);

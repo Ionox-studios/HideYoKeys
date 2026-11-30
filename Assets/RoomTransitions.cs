@@ -26,6 +26,10 @@ public class RoomTransitions : MonoBehaviour
     private bool initialized;
     public int CurrentRoom { get; private set; }
     public bool IsUnlocked { get; private set; }
+    internal bool IsMovementPaused { get; set; }
+
+    internal bool IsViewing(Transform viewpoint) =>
+        initialized && viewpoint != null && rooms[CurrentRoom].cameraPosition == viewpoint;
 
     private void Awake()
     {
@@ -104,7 +108,7 @@ public class RoomTransitions : MonoBehaviour
     // Public so edge-hover tabs or room buttons can use the same transition.
     public void SwitchRoom(int index)
     {
-        if (!initialized || !isActiveAndEnabled || !IsUnlocked) return;
+        if (!initialized || !isActiveAndEnabled || !IsUnlocked || IsMovementPaused) return;
         if (wrapRooms) index = (index % rooms.Length + rooms.Length) % rooms.Length;
         else if (index < 0 || index >= rooms.Length) return;
         if (index == CurrentRoom) return;

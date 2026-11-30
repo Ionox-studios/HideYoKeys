@@ -18,6 +18,7 @@ public class ScoreZone : MonoBehaviour
     private Transform visibilityViewpoint;
 
     internal Transform VisibilityViewpoint => visibilityViewpoint;
+    internal Vector3 Center => transform.TransformPoint(box.center);
 
     public static readonly List<ScoreZone> ActiveZones =
         new List<ScoreZone>();

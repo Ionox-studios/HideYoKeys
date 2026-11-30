@@ -6,12 +6,15 @@ using static OverlayLayout;
 
 public class IntroSequence : MonoBehaviour
 {
+    internal const float HerStoryMaxFontSize = 56f;
+    internal const float HisStoryMaxFontSize = 34f;
+
     private const float FadeSeconds = 1.2f;
     private const float CharactersPerSecond = 105f;
     private const float BlackoutFadeSeconds = 0.45f;
     private const float BlackoutHoldSeconds = 0.35f;
 
-    private const string Objective = "Hide his keys and move stuff but don't wake him up";
+    private const string Objective = "Hide his keys and move his stuff, if he feels you are gone he'll move out. Find clues to  figure out who you both are.";
 
     private static readonly string[] HerPages =
     {
@@ -69,9 +72,9 @@ public class IntroSequence : MonoBehaviour
             content = body.gameObject.AddComponent<CanvasGroup>();
 
             herText = CreateLabel("Her story", body, new(0.06f, 0.16f), new(0.49f, 0.84f),
-                herFace != null ? herFace : fallback, HerBlue, 56f, TextAlignmentOptions.TopLeft);
+                herFace != null ? herFace : fallback, HerBlue, HerStoryMaxFontSize, TextAlignmentOptions.TopLeft);
             hisText = CreateLabel("His story", body, new(0.53f, 0.2f), new(0.9f, 0.84f),
-                hisFace != null ? hisFace : fallback, HisRed, 34f, TextAlignmentOptions.TopLeft);
+                hisFace != null ? hisFace : fallback, HisRed, HisStoryMaxFontSize, TextAlignmentOptions.TopLeft);
             objectiveText = CreateLabel("Objective", body, new(0.13f, 0.37f), new(0.87f, 0.63f),
                 herText.font, HerBlue, 46f, TextAlignmentOptions.Center);
             prompt = CreateLabel("Continue prompt", body, new(0.1f, 0.06f), new(0.9f, 0.14f),

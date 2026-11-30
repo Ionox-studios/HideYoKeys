@@ -18,6 +18,10 @@ public class DayReset : MonoBehaviour
     [SerializeField] private RoomTransitions roomTransitions;
     [SerializeField] private List<Transform> keyStartPoints = new();
 
+    [SerializeField, Tooltip("World height below the room floors that triggers item recovery.")]
+    private float fallRecoveryHeight = -2f;
+    [SerializeField] private GameObject[] fallRecoveryItems;
+
     private struct ItemOrigin
     {
         public DragAndDropEvents item;
@@ -28,6 +32,7 @@ public class DayReset : MonoBehaviour
 
     private readonly List<ItemOrigin> origins = new();
     private readonly List<ItemOrigin> displaced = new();
+    private readonly List<ItemOrigin> recoveryOrigins = new();
     private DrawerContents[] drawers;
     private ItemOrigin keysOrigin;
 
@@ -41,10 +46,43 @@ public class DayReset : MonoBehaviour
                 continue;
 
             ItemOrigin origin = CaptureOrigin(item);
+            if (fallRecoveryItems != null && System.Array.IndexOf(fallRecoveryItems, item.gameObject) >= 0)
+                recoveryOrigins.Add(origin);
+
             if (item.gameObject == mainKeys && (livingRoomKeyStartPoint != null || keyStartPoints.Count > 0))
                 keysOrigin = origin;
             else
                 origins.Add(origin);
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (roomTransitions == null)
+            return;
+
+        for (int i = 0; i < recoveryOrigins.Count; i++)
+        {
+            ItemOrigin origin = recoveryOrigins[i];
+            // A height check catches fast throws that could skip a trigger collider.
+            if (origin.item == null || origin.body == null || !origin.item.gameObject.activeInHierarchy
+                || origin.body.isKinematic || origin.body.position.y >= fallRecoveryHeight)
+                continue;
+
+            foreach (ScoreZone zone in ScoreZone.ActiveZones)
+            {
+                if (zone.zoneType != ScoreZone.ZoneType.Room || !roomTransitions.IsViewing(zone.VisibilityViewpoint))
+                    continue;
+
+                if (DragAndDropEvents.ActiveDrag == origin.item)
+                    origin.item.CancelDrag();
+
+                // Give each item space if both are returned at once.
+                float offset = (i - (recoveryOrigins.Count - 1) * 0.5f) * 0.5f;
+                origin.position = zone.Center + Vector3.right * offset;
+                MoveItem(origin);
+                break;
+            }
         }
     }
 
