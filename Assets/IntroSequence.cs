@@ -14,18 +14,22 @@ public class IntroSequence : MonoBehaviour
     private const float BlackoutFadeSeconds = 0.45f;
     private const float BlackoutHoldSeconds = 0.35f;
 
-    private const string Objective = "Hide his keys and move his stuff, if he feels you are gone he'll move out.\n"
-        + "If his paranoia drops to 0 he will leave.\n"
-        + "Find clues to  figure out who you both are.\n"
-        + "For every clue I find, something changes.";
+    private const string Objective = "OBJECTIVES\n"
+        + "Find his keys, and then hide them away to stop him from leaving. Mess up his house until he knows he's not alone. And then he won't leave me! ...Right?\n\n"
+        + "NOTES\n"
+        + "1) Move his keys far from its original location to make it hard for him to find. Get creative! Stuff it in a microwave or something.\n\n"
+        + "2) If his [PARANOIA] drops to zero, he will move out and leave me behind. Don't want that!\n\n"
+        + "3) There are [SPECIAL CLUES] hidden that will unlock or empower certain abilities.\n\n"
+        + "4) He will wake up if I make too much [SOUND], and I will have to hide for the rest of the night. I don't want to spook him while he's awake!";
 
     private static readonly string[] HerPages =
     {
-        "I woke up one day, all alone in this house. I was trapped and couldn't leave.\n\n"
-            + "And then you came along.\n\n"
-            + "My arms would phase right through you and you couldn't hear me. I couldn't even see you in the day time.\n\n"
-            + "At first, I could only move your house keys...",
-        "Please pay attention to me.\n\nDon't leave me.\n\n...\n\nI won't let you leave."
+        "I woke up one day, all alone in this house.\n\n"
+            + "I'm trapped here.\n\n"
+            + "Then I learned that you live here.\n\n"
+            + "My voice and touch couldn't reach you. It feels lonely.\n\n"
+            + "At first I could only move your house keys, but now I could move a little more.",
+        "Please pay attention to me.  Don't leave me.\n\n...\n\nI'll miss you."
     };
 
     private static readonly string[] HisPages =
@@ -65,8 +69,7 @@ public class IntroSequence : MonoBehaviour
     {
         if (background == null)
         {
-            herFace = CreateFace(herFont, fallback);
-            hisFace = CreateFace(hisFont, fallback);
+            PrepareFaces(fallback);
 
             RectTransform panel = CreateRegion("Intro", transform, Vector2.zero, Vector2.one);
             background = panel.gameObject;
@@ -78,13 +81,14 @@ public class IntroSequence : MonoBehaviour
                 herFace != null ? herFace : fallback, HerBlue, HerStoryMaxFontSize, TextAlignmentOptions.TopLeft);
             hisText = CreateLabel("His story", body, new(0.53f, 0.2f), new(0.9f, 0.84f),
                 hisFace != null ? hisFace : fallback, HisRed, HisStoryMaxFontSize, TextAlignmentOptions.TopLeft);
-            objectiveText = CreateLabel("Objective", body, new(0.13f, 0.37f), new(0.87f, 0.63f),
-                herText.font, HerBlue, 46f, TextAlignmentOptions.Center);
+            objectiveText = CreateLabel("Objective", body, new(0.1f, 0.18f), new(0.9f, 0.9f),
+                herText.font, HerBlue, 46f, TextAlignmentOptions.Left);
             prompt = CreateLabel("Continue prompt", body, new(0.1f, 0.06f), new(0.9f, 0.14f),
                 fallback, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);
         }
 
         background.SetActive(true);
+        prompt.font = fallback;
         objectiveText.gameObject.SetActive(false);
         herText.gameObject.SetActive(true);
         hisText.gameObject.SetActive(true);
@@ -168,11 +172,18 @@ public class IntroSequence : MonoBehaviour
         hisText.gameObject.SetActive(false);
         objectiveText.text = Objective;
         objectiveText.gameObject.SetActive(true);
+        prompt.font = objectiveText.font;
         prompt.text = "Click to start";
         content.alpha = 1f;
     }
 
-    private static TMP_FontAsset CreateFace(Font font, TMP_FontAsset fallback)
+    internal void PrepareFaces(TMP_FontAsset fallback)
+    {
+        herFace ??= CreateFace(herFont, fallback);
+        hisFace ??= CreateFace(hisFont, fallback);
+    }
+
+    internal static TMP_FontAsset CreateFace(Font font, TMP_FontAsset fallback)
     {
         if (font == null)
             return null;

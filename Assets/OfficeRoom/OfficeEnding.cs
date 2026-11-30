@@ -165,6 +165,23 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         return true;
     }
 
+    internal void ReplayEnding(GalleryEnding ending)
+    {
+        switch (ending)
+        {
+            case GalleryEnding.Worse:
+                gameplayUI.ShowPolaroidEnding(worseEnding, freshStartMusic);
+                break;
+            case GalleryEnding.Prison:
+                prisonEnding.FormatOpening("several");
+                gameplayUI.ShowPolaroidEnding(prisonEnding, prisonMusic);
+                break;
+            case GalleryEnding.Murder:
+                murderEnding.ReplayPolaroids();
+                break;
+        }
+    }
+
     private void Update()
     {
         if (!endingShown && blackout != null && blackout.activeSelf)

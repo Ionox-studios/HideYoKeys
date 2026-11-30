@@ -94,19 +94,20 @@ public sealed class CreditsScreen : MonoBehaviour, IPointerClickHandler
 Sound design, programming,
 game concept
 
-<size=36><b>Calico</b></size>
+<size=36><b>Caligo</b></size>
 Room art, game director,
-game concept, endings, writing,
-sound design
+game concept, endings, writing
 
-<size=36><b>Grizzly</b></size>
-Item art
+<size=36><b>Grizzely</b></size>
+Item art, <b>Room art,
+Ghost's character design</b>
 
 <size=36><b>Salsafight</b></size>
 Game concept
 
 <size=36><b>Kat</b></size>
-GUI, hints, cover, woman's font";
+GUI, hints, Main Menu Art,
+woman's font";
 
     private string AssetCredits() => $@"{Group("SOUND EFFECTS · FREESOUND")}
 {Link("Intestine slap drop.mp3", "https://freesound.org/s/67423/")} by DJ Burnham

@@ -32,10 +32,10 @@ public sealed class PolaroidEnding : MonoBehaviour
     internal void FormatOpening(long value) => formattedOpening = string.Format(opening, value);
     internal void FormatOpening(string value) => formattedOpening = string.Format(opening, value);
 
-    internal void Show(TMP_FontAsset uiFont, IntroSequence intro)
+    internal void Show(TMP_FontAsset uiFont, IntroSequence intro, bool galleryReplay)
     {
         if (background == null)
-            BuildLayout(uiFont, intro);
+            BuildLayout(uiFont, intro, galleryReplay);
 
         background.SetActive(true);
         startedAt = Time.unscaledTime;
@@ -80,23 +80,25 @@ public sealed class PolaroidEnding : MonoBehaviour
             prompt.gameObject.SetActive(true);
     }
 
-    private void BuildLayout(TMP_FontAsset uiFont, IntroSequence intro)
+    private void BuildLayout(TMP_FontAsset uiFont, IntroSequence intro, bool galleryReplay)
     {
         RectTransform panel = CreateRegion("Polaroid ending", transform, Vector2.zero, Vector2.one);
         background = panel.gameObject;
         panel.gameObject.AddComponent<Image>().color = backgroundColor;
 
-        TMP_FontAsset storyFont = (useHerFont ? intro?.HerFace : intro?.HisFace) ?? uiFont;
+        bool useHerFace = useHerFont || galleryReplay;
+        TMP_FontAsset storyFont = (useHerFace ? intro?.HerFace : intro?.HisFace) ?? uiFont;
         Color32 storyColor = useHerFont && !useRedText ? new(124, 182, 255, 255) : new(255, 114, 114, 255);
-        float storyMaxFontSize = useHerFont ? IntroSequence.HerStoryMaxFontSize : IntroSequence.HisStoryMaxFontSize;
+        float storyMaxFontSize = useHerFace ? IntroSequence.HerStoryMaxFontSize : IntroSequence.HisStoryMaxFontSize;
         openingText = CreateLabel("Opening", panel, new(0.08f, 0.74f), new(0.92f, 0.97f),
             storyFont, storyColor, storyMaxFontSize, TextAlignmentOptions.Center);
         closingText = CreateLabel("Closing", panel, new(0.08f, 0.09f), new(0.92f, 0.28f),
             storyFont, storyColor, storyMaxFontSize, TextAlignmentOptions.Center);
         closingText.text = closing;
         prompt = CreateLabel("Continue prompt", panel, new(0.1f, 0.02f), new(0.9f, 0.08f),
-            uiFont, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);
-        prompt.text = "Click to return to credits";
+            galleryReplay ? storyFont : uiFont, new Color32(176, 176, 176, 255),
+            galleryReplay ? 32f : 18f, TextAlignmentOptions.Center);
+        prompt.text = galleryReplay ? "Click to return to Gallery" : "Click to return to credits";
 
         RectTransform row = CreateRegion("Polaroids", panel, new(0.06f, 0.29f), new(0.94f, 0.73f));
         photos = new CanvasGroup[pictures.Length];
@@ -109,7 +111,7 @@ public sealed class PolaroidEnding : MonoBehaviour
         }
     }
 
-    private static CanvasGroup CreatePolaroid(RectTransform slot, Texture2D picture)
+    internal static CanvasGroup CreatePolaroid(RectTransform slot, Texture2D picture)
     {
         RectTransform frame = CreateRegion("Polaroid", slot, Vector2.zero, Vector2.one);
         var fit = frame.gameObject.AddComponent<AspectRatioFitter>();

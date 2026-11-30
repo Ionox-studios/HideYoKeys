@@ -5,8 +5,13 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Image))]
 public sealed class MenuKeys : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
+    // The opening of the coffee mug in normalized title artwork coordinates.
+    private static readonly Vector2 CoffeeCenter = new(0.825f, 0.877f);
+    private static readonly Vector2 CoffeeRadius = new(0.078f, 0.050f);
+
     private RectTransform keys;
     private RectTransform artwork;
+    private MainMenu menu;
     private Vector2 grabOffset;
     private int? dragPointer;
 
@@ -14,6 +19,7 @@ public sealed class MenuKeys : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     {
         keys = (RectTransform)transform;
         artwork = (RectTransform)keys.parent;
+        menu = GetComponentInParent<MainMenu>();
         GetComponent<Image>().alphaHitTestMinimumThreshold = 0.15f;
     }
 
@@ -31,9 +37,18 @@ public sealed class MenuKeys : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         if (dragPointer != data.pointerId || data.button != PointerEventData.InputButton.Left)
             return;
 
+        Vector2 pointer = PointerInArtwork(data.position, data.pressEventCamera);
+        Vector2 coffeeOffset = (pointer - CoffeeCenter) / CoffeeRadius;
+        if (coffeeOffset.sqrMagnitude <= 1f && menu != null)
+        {
+            menu.UnlockGallery();
+            gameObject.SetActive(false);
+            return;
+        }
+
         // Store the position in artwork coordinates so it survives a resize.
         Vector2 size = keys.anchorMax - keys.anchorMin;
-        Vector2 position = PointerInArtwork(data.position, data.pressEventCamera) - grabOffset;
+        Vector2 position = pointer - grabOffset;
         position.x = Mathf.Clamp(position.x, 0f, 1f - size.x);
         position.y = Mathf.Clamp(position.y, 0f, 1f - size.y);
         keys.anchorMin = position;

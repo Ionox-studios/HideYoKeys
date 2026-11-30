@@ -26,6 +26,12 @@ public sealed class MurderEnding : MonoBehaviour
 
     private void Awake() => gameplayUI = GetComponent<GameplayUI>();
 
+    internal void ReplayPolaroids()
+    {
+        polaroids.FormatOpening("A HAMMER");
+        gameplayUI.ShowPolaroidEnding(polaroids, music);
+    }
+
     internal bool TryPlay(DragAndDropEvents item, BoxCollider zone)
     {
         if (!isActiveAndEnabled || !gameplayUI.TryBeginBedroomEnding())

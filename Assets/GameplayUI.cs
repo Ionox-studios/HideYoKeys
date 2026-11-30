@@ -42,7 +42,8 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
     private Sprite sleepingHeadSprite;
     private DayPhase phase;
     private bool showMorningResult;
-    private bool returningToCredits;
+    private bool galleryReplay;
+    private bool returningToMenu;
 
     private void Awake()
     {
@@ -78,7 +79,17 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
 
         if (phase == DayPhase.Introduction)
         {
-            if (intro != null)
+            GalleryEnding? replay = MainMenu.TakeGalleryReplay();
+            if (replay.HasValue)
+            {
+                galleryReplay = true;
+                intro?.PrepareFaces(overlayText.font);
+                if (replay == GalleryEnding.ScoreFail)
+                    ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
+                else
+                    officeEnding.ReplayEnding(replay.Value);
+            }
+            else if (intro != null)
             {
                 ShowOverlay(string.Empty);
                 intro.Play(overlayText.font);
@@ -126,8 +137,8 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
 
         if (phase == DayPhase.Ending)
         {
-            if (activeEnding.CanContinue && !returningToCredits)
-                returningToCredits = MainMenu.ReturnToCredits();
+            if (activeEnding.CanContinue && !returningToMenu)
+                returningToMenu = galleryReplay ? MainMenu.ReturnToGallery() : MainMenu.ReturnToCredits();
             return;
         }
 
@@ -203,7 +214,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
     private void ShowActiveEnding(bool startMusic = true)
     {
         ShowOverlay(string.Empty);
-        activeEnding.Show(overlayText.font, intro);
+        activeEnding.Show(overlayText.font, intro, galleryReplay);
         if (startMusic)
             nightClock.PlayMusic(endingMusic, loop: false);
     }

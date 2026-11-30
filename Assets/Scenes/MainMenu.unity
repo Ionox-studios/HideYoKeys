@@ -309,6 +309,16 @@ MonoBehaviour:
   creditsButton: {fileID: 400}
   eventSystem: {fileID: 802}
   menuMusic: {fileID: 8300000, guid: 0545282bd2e228c47ae0d84c1cf4f31e, type: 3}
+  herFont: {fileID: 12800000, guid: 8c13a0b8456949f18821645ac65123e9, type: 3}
+  galleryPhotos:
+  - ending: 0
+    photo: {fileID: 2800000, guid: 37739dd74243e6245aa35fc07592c565, type: 3}
+  - ending: 1
+    photo: {fileID: 2800000, guid: 38900e36acb686a4c85a5e3e55e6c675, type: 3}
+  - ending: 2
+    photo: {fileID: 2800000, guid: 53ce4516f6d6d104e99e1b41f2fb385a, type: 3}
+  - ending: 3
+    photo: {fileID: 2800000, guid: 47cbf86092899e548a5909a91c29e7da, type: 3}
 --- !u!1 &200
 GameObject:
   m_ObjectHideFlags: 0
