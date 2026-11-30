@@ -2793,6 +2793,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 859690471}
     m_Modifications:
+    - target: {fileID: 5339373931279081008, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      propertyPath: isOpen
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6091428387476302898, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
       propertyPath: openVisual
       value: 
@@ -4704,15 +4708,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.3686
+      value: 1.33
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.6779
+      value: -1.622
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 4.1314
+      value: 4.1429
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalRotation.w
@@ -9727,6 +9731,7 @@ MonoBehaviour:
   searchMusic: {fileID: 8300000, guid: 5f2c7612c812fdf49814c929f26388d1, type: 3}
   scoreFailEnding: {fileID: 537550547}
   scoreFailMusic: {fileID: 8300000, guid: 8d21a40e00cb2db419d4611b38af6822, type: 3}
+  insanityMusic: {fileID: 8300000, guid: 7e4204b628c88c0418932ab960818dc3, type: 3}
   roomTransitions: {fileID: 1741609022}
   bedroomViewpoint: {fileID: 1438465259}
   bedroomHead: {fileID: 1486676176553391114}
@@ -21797,7 +21802,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.422
+      value: -1.3631
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.y
@@ -21805,7 +21810,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 6.491
+      value: 6.4339
       objectReference: {fileID: 0}
     - target: {fileID: 1222043625463691677, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalRotation.w

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using static OverlayLayout;
 
-internal enum GalleryEnding { ScoreFail, Worse, Prison, Murder }
+internal enum GalleryEnding { ScoreFail, Worse, Prison, Murder, Insanity }
 
 internal sealed class MenuGallery
 {
@@ -59,6 +59,9 @@ internal sealed class MenuGallery
             Button button = AddButton(paper, () => replay(entry.ending));
             firstPhoto ??= button;
         }
+
+        RectTransform insanity = CreateRegion("Tell-Tale Keys button", content, new(0.34f, 0.07f), new(0.66f, 0.18f));
+        AddTextButton(insanity, "Tell-Tale Keys", font, 48f, () => replay(GalleryEnding.Insanity));
 
         Close();
     }

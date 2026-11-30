@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using static OverlayLayout;
 
 [DefaultExecutionOrder(2)]
 [RequireComponent(typeof(CanvasGroup))]
@@ -13,6 +14,21 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
     private enum DayPhase { Introduction, Night, Morning, EndingTransition, Ending }
 
     private const float WakeUpSeconds = 1f;
+    private const int InsanityParanoia = 6;
+    private const string InsanityMonologue = "WHERE ARE MY KEYS?  I SEARCHED THE LIVING ROOM. WOW, THIS IS CRAZY MESSY. "
+        + "I SEARCHED THE BATHROOM. WOW, THIS IS CRAZY MESSY. I SEARCHED THE LAUNDRY ROOM. WOW, THIS IS CRAZY MESSY. "
+        + "I SEARCHED THE KITCHEN. WOW, THIS IS CRAZY MESSY. I SEARCHED THE BEDROOM. WOW, THIS IS CRAZY MESSY. "
+        + "I SEARCHED THE OFFICE. WOW, THIS IS CRAZY MESSY. THE ONLY PLACE I HAVEN'T CHECKED IS THE BASEMENT. "
+        + "IT'S NOT IN THE BASEMENT. I THREW AWAY THE KEYS. WHO KEEPS MOVING MY STUFF? WHO PUT THE KEYS IN MY MICROWAVE? "
+        + "WHO PUT THE KNIFE UNDER MY PILLOW? WHERE ARE MY KEYS? I CAN'T FIND THEM. I CAN'T FIND MY SPARE KEYS. "
+        + "I CAN'T FIND HER KEYS. I CAN'T FIND MY WALLET. I CAN'T FIND MY PHONE. I CAN'T FIND MY ETHERNET CABLE. "
+        + "I CAN'T FIND MY EARPLUGS. I CAN'T LEAVE. SHE WON'T LET ME LEAVE. BUT SHE'S DEAD. WHERE IS SHE? "
+        + "I HEAR CATS. I HATE CATS. I SEARCHED THE BED. I SEARCHED THE MICROWAVE. I SEARCHED THE OVEN. "
+        + "I SEARCHED THE FRIDGE. I SEARCHED MY SHOWER. I SEARCHED MY DRAWERS. IT'S NOT IN THE BASEMENT. "
+        + "I SEARCHED THE CABINETS. I SEARCHED THE SHELVES. I PUT MY KEYS INSIDE MY SHOES AND THEY ARE GONE. "
+        + "I SEARCHED THE LIVING ROOM. WOW, THIS IS CRAZY MESSY. I SEARCHED THE BATHROOM. WOW, THIS IS CRAZY MESSY. "
+        + "I SEARCHED THE LAUNDRY ROOM. WOW, THIS IS CRAZY MESSY. I SEARCHED THE KITCHEN. WOW, THIS IS CRAZY MESSY. "
+        + "I SEARCHED THE BEDROOM. WOW, THIS IS CRAZY MESSY. I SEARCHED THE OFFICE. WOW, THIS IS CRAZY MESSY.";
 
     [SerializeField] private NightClock nightClock;
     [Tooltip("Defaults to the TextMeshPro UI label under this panel.")]
@@ -23,6 +39,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
     [SerializeField] private AudioClip searchMusic;
     [SerializeField] private PolaroidEnding scoreFailEnding;
     [SerializeField] private AudioClip scoreFailMusic;
+    [SerializeField] private AudioClip insanityMusic;
     [SerializeField] private RoomTransitions roomTransitions;
     [SerializeField] private Transform bedroomViewpoint;
     [SerializeField] private SpriteRenderer bedroomHead;
@@ -35,6 +52,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
     private DayReset dayReset;
     private MorningRecap morningRecap;
     private PolaroidEnding activeEnding;
+    private GameObject insanityPanel;
     private AudioClip endingMusic;
     private OfficeEnding officeEnding;
     private float hideAt;
@@ -86,6 +104,8 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
                 intro?.PrepareFaces(overlayText.font);
                 if (replay == GalleryEnding.ScoreFail)
                     ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
+                else if (replay == GalleryEnding.Insanity)
+                    ShowInsanityEnding();
                 else
                     officeEnding.ReplayEnding(replay.Value);
             }
@@ -137,7 +157,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
 
         if (phase == DayPhase.Ending)
         {
-            if (activeEnding.CanContinue && !returningToMenu)
+            if ((activeEnding == null || activeEnding.CanContinue) && !returningToMenu)
                 returningToMenu = galleryReplay ? MainMenu.ReturnToGallery() : MainMenu.ReturnToCredits();
             return;
         }
@@ -211,12 +231,40 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
         ShowActiveEnding(startMusic);
     }
 
+    private void ShowInsanityEnding()
+    {
+        activeEnding = null;
+        endingMusic = insanityMusic;
+        phase = DayPhase.Ending;
+        ShowActiveEnding();
+    }
+
     private void ShowActiveEnding(bool startMusic = true)
     {
         ShowOverlay(string.Empty);
-        activeEnding.Show(overlayText.font, intro, galleryReplay);
+        if (activeEnding != null)
+            activeEnding.Show(overlayText.font, intro, galleryReplay);
+        else
+            ShowInsanityPanel();
+
         if (startMusic)
             nightClock.PlayMusic(endingMusic, loop: false);
+    }
+
+    private void ShowInsanityPanel()
+    {
+        if (insanityPanel == null)
+        {
+            RectTransform panel = CreateRegion("Tell-Tale Keys ending", transform, Vector2.zero, Vector2.one);
+            insanityPanel = panel.gameObject;
+            insanityPanel.AddComponent<Image>().color = Color.black;
+            TMP_Text monologue = CreateLabel("Monologue", panel, new(0.025f, 0.03f), new(0.975f, 0.97f),
+                intro?.HisFace ?? overlayText.font, new Color32(255, 114, 114, 255), 96f,
+                TextAlignmentOptions.TopLeft);
+            monologue.text = InsanityMonologue;
+        }
+
+        insanityPanel.SetActive(true);
     }
 
     public void ShowOverlay(string message, float durationSeconds = 0f)
@@ -237,6 +285,8 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
 
         morningRecap.Hide();
         activeEnding?.Hide();
+        if (insanityPanel != null)
+            insanityPanel.SetActive(false);
 
         overlay.alpha = 0f;
         overlay.blocksRaycasts = false;
@@ -290,6 +340,10 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
         if (GameScore <= 0)
         {
             ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
+        }
+        else if (GameScore >= InsanityParanoia)
+        {
+            ShowInsanityEnding();
         }
         else
         {

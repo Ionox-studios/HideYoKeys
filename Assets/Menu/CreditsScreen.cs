@@ -27,7 +27,7 @@ public sealed class CreditsScreen : MonoBehaviour, IPointerClickHandler
 
         AddLabel("Team", 96, 354, 440, 640, 29, TeamCredits);
         AddLabel("Sound & assets", 566, 354, 510, 640, 27, AssetCredits(), links: true);
-        AddLabel("Music", 1110, 354, 714, 640, 27, MusicCredits(), links: true);
+        AddLabel("Music", 1110, 354, 714, 680, 27, MusicCredits(), links: true);
         FitArtwork();
     }
 
@@ -132,6 +132,9 @@ woman's font";
 {MusicTrack("Sorrow", "Neutrin05", "https://soundcloud.com/neutrin05/neutrin05-sorrow", "pOo")}
 {MusicTrack("And So It Begins", "Artificial.Music", "https://soundcloud.com/artificial-music", "mpo")}
 {MusicTrack("Breath of the Lost", "BlauDisS", "https://soundcloud.com/blaudiss", "npG")}
+
+{Group(Link("CC BY-SA 3.0 Unported", Cc + "licenses/by-sa/3.0/"))}
+{MusicTrack("Up In My Jam (All Of A Sudden)", "Kubbi", "https://soundcloud.com/kubbi", "gAy")}
 
 {Group(Link("CC BY 4.0", Cc + "licenses/by/4.0/"))}
 {MusicTrack("Time", "KV", "https://youtube.com/c/KVmusicprod", "l8z")}
