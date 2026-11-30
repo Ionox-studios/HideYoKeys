@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class RoomTransitions : MonoBehaviour
 {
@@ -20,6 +21,8 @@ public class RoomTransitions : MonoBehaviour
     [SerializeField] private InputActionReference nextRoom;
     [SerializeField] private GameObject previousRoomButton;
     [SerializeField] private GameObject nextRoomButton;
+    [SerializeField] private Text dragControlsHint;
+    [SerializeField] private RectTransform dragControlsBackground;
 
     private InputAction previousAction;
     private InputAction nextAction;
@@ -78,6 +81,18 @@ public class RoomTransitions : MonoBehaviour
 
     public void UnlockRoomMovement()
     {
+        if (!IsUnlocked && initialized && rooms.Length > 1 && dragControlsHint != null)
+        {
+            dragControlsHint.text += "\nSwitch rooms while dragging to carry items";
+            if (dragControlsBackground != null)
+            {
+                Vector2 size = dragControlsBackground.sizeDelta;
+                size.x = Mathf.Max(size.x, Mathf.Ceil(dragControlsHint.preferredWidth) + 24f);
+                size.y = Mathf.Max(size.y, Mathf.Ceil(dragControlsHint.preferredHeight) + 12f);
+                dragControlsBackground.sizeDelta = size;
+            }
+        }
+
         IsUnlocked = true;
         if (isActiveAndEnabled)
             SetControlsActive(true);

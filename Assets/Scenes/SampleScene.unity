@@ -33545,6 +33545,8 @@ MonoBehaviour:
   nextRoom: {fileID: 1022233327095722572, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   previousRoomButton: {fileID: 2147410100}
   nextRoomButton: {fileID: 2147410110}
+  dragControlsHint: {fileID: 2147410133}
+  dragControlsBackground: {fileID: 2147410136}
 --- !u!4 &1741609023
 Transform:
   m_ObjectHideFlags: 0
@@ -41533,8 +41535,6 @@ RectTransform:
   - {fileID: 966152792}
   - {fileID: 2147400502}
   - {fileID: 2147400201}
-  - {fileID: 2147410101}
-  - {fileID: 2147410111}
   - {fileID: 2147410136}
   - {fileID: 2147410122}
   m_Father: {fileID: 0}
@@ -42901,11 +42901,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2147410106}
-  m_Father: {fileID: 2147400301}
+  m_Father: {fileID: 2147410136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.428, y: 0}
-  m_AnchorMax: {x: 0.428, y: 0}
-  m_AnchoredPosition: {x: 0, y: 66}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: -52, y: 0}
   m_SizeDelta: {x: 87.5, y: 61.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2147410102
@@ -43129,11 +43129,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2147410116}
-  m_Father: {fileID: 2147400301}
+  m_Father: {fileID: 2147410136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.67, y: 0}
-  m_AnchorMax: {x: 0.67, y: 0}
-  m_AnchoredPosition: {x: 0, y: 66}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 52, y: 0}
   m_SizeDelta: {x: 87.5, y: 61.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2147410112
@@ -43356,6 +43356,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2147410131}
+  - {fileID: 2147410101}
+  - {fileID: 2147410111}
   m_Father: {fileID: 2147400301}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.549, y: 0}

@@ -42,7 +42,6 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
     private TMP_Text prompt;
     private GameObject herKeysHalo;
     private bool officeDoorOpen;
-    private bool memoryUnlocked;
     private int finaleStartFrame = -1;
     private bool endingShown;
 
@@ -70,7 +69,8 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         doorColor.SetColor("_BaseColor", new Color(0.85f, 0.015f, 0.035f));
         openDoorRenderer.SetPropertyBlock(doorColor);
 
-        herKeysHalo = keyItemPhotos.CreateGlow(herKeys, new Color32(88, 255, 108, 255));
+        if (!officeDoorOpen)
+            herKeysHalo = keyItemPhotos.CreateGlow(herKeys, new Color32(88, 255, 108, 255));
         note.SetStoryMessage(DoorMessage);
     }
 
@@ -86,7 +86,7 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        if (memoryUnlocked && blackout == null)
+        if (undiscovered.Count == 0 && blackout == null)
             ShowMemory();
         else
             note.Show("I don't want to go there yet");
@@ -103,23 +103,14 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        if (item != herKeys)
+        if (item != herKeys || officeDoorOpen)
             return;
 
-        // An early key collision opens the door. The memory requires a collision after the final clue.
-        if (undiscovered.Count == 0 && !memoryUnlocked)
-        {
-            memoryUnlocked = true;
-            Destroy(herKeysHalo);
-            herKeysHalo = null;
-        }
-
-        if (!officeDoorOpen)
-        {
-            officeDoorOpen = true;
-            officeDoor.Apply(true);
-            SoundMeter.Active?.RecordOpenableChange(true, officeDoor.transform.position);
-        }
+        officeDoorOpen = true;
+        Destroy(herKeysHalo);
+        herKeysHalo = null;
+        officeDoor.Apply(true);
+        SoundMeter.Active?.RecordOpenableChange(true, officeDoor.transform.position);
     }
 
     private void ShowMemory()

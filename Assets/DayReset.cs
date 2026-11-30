@@ -5,6 +5,9 @@ using UnityEngine;
 [DefaultExecutionOrder(1)]
 public class DayReset : MonoBehaviour
 {
+    private const float RecoveryCheckInterval = 0.25f;
+    private const float BlockedRecoveryDelay = 1f;
+
     [SerializeField, Range(0f, 100f)]
     [Tooltip("Percentage of displaced items returned between days, rounded up to a whole item.")]
     private float returnPercentage = 50f;
@@ -20,7 +23,8 @@ public class DayReset : MonoBehaviour
 
     [SerializeField, Tooltip("World height below the room floors that triggers item recovery.")]
     private float fallRecoveryHeight = -2f;
-    [SerializeField] private GameObject[] fallRecoveryItems;
+    [SerializeField, Tooltip("Items recovered after falling below the rooms or becoming blocked from view.")]
+    private GameObject[] fallRecoveryItems;
 
     private struct ItemOrigin
     {
@@ -30,9 +34,17 @@ public class DayReset : MonoBehaviour
         public Quaternion rotation;
     }
 
+    private sealed class RecoveryItem
+    {
+        public ItemOrigin origin;
+        public ItemScore score;
+        public float nextVisibilityCheck;
+        public float blockedSince = -1f;
+    }
+
     private readonly List<ItemOrigin> origins = new();
     private readonly List<ItemOrigin> displaced = new();
-    private readonly List<ItemOrigin> recoveryOrigins = new();
+    private readonly List<RecoveryItem> recoveryItems = new();
     private DrawerContents[] drawers;
     private ItemOrigin keysOrigin;
 
@@ -47,7 +59,7 @@ public class DayReset : MonoBehaviour
 
             ItemOrigin origin = CaptureOrigin(item);
             if (fallRecoveryItems != null && System.Array.IndexOf(fallRecoveryItems, item.gameObject) >= 0)
-                recoveryOrigins.Add(origin);
+                recoveryItems.Add(new RecoveryItem { origin = origin, score = item.GetComponent<ItemScore>() });
 
             if (item.gameObject == mainKeys && (livingRoomKeyStartPoint != null || keyStartPoints.Count > 0))
                 keysOrigin = origin;
@@ -61,12 +73,19 @@ public class DayReset : MonoBehaviour
         if (roomTransitions == null)
             return;
 
-        for (int i = 0; i < recoveryOrigins.Count; i++)
+        for (int i = 0; i < recoveryItems.Count; i++)
         {
-            ItemOrigin origin = recoveryOrigins[i];
-            // A height check catches fast throws that could skip a trigger collider.
+            RecoveryItem recovery = recoveryItems[i];
+            ItemOrigin origin = recovery.origin;
             if (origin.item == null || origin.body == null || !origin.item.gameObject.activeInHierarchy
-                || origin.body.isKinematic || origin.body.position.y >= fallRecoveryHeight)
+                || origin.body.isKinematic)
+            {
+                recovery.blockedSince = -1f;
+                continue;
+            }
+
+            // A height check catches fast throws that could skip a trigger collider.
+            if (origin.body.position.y >= fallRecoveryHeight && !ShouldRecoverBlockedItem(recovery))
                 continue;
 
             foreach (ScoreZone zone in ScoreZone.ActiveZones)
@@ -78,12 +97,42 @@ public class DayReset : MonoBehaviour
                     origin.item.CancelDrag();
 
                 // Give each item space if both are returned at once.
-                float offset = (i - (recoveryOrigins.Count - 1) * 0.5f) * 0.5f;
+                float offset = (i - (recoveryItems.Count - 1) * 0.5f) * 0.5f;
                 origin.position = zone.Center + Vector3.right * offset;
                 MoveItem(origin);
+                recovery.blockedSince = -1f;
+                recovery.nextVisibilityCheck = Time.fixedTime + RecoveryCheckInterval;
                 break;
             }
         }
+    }
+
+    private bool ShouldRecoverBlockedItem(RecoveryItem recovery)
+    {
+        float now = Time.fixedTime;
+        if (DragAndDropEvents.ActiveDrag == recovery.origin.item || roomTransitions.IsMovementPaused)
+        {
+            recovery.blockedSince = -1f;
+            recovery.nextVisibilityCheck = now + RecoveryCheckInterval;
+            return false;
+        }
+
+        if (recovery.score == null || now < recovery.nextVisibilityCheck)
+            return false;
+
+        recovery.nextVisibilityCheck = now + RecoveryCheckInterval;
+        Transform viewpoint = recovery.score.CurrentRoom?.VisibilityViewpoint;
+        if (!roomTransitions.IsViewing(viewpoint) || !recovery.score.CheckHidden(null, viewpoint))
+        {
+            recovery.blockedSince = -1f;
+            return false;
+        }
+
+        // Require repeated blocked checks so a passing object or a settling drop can clear.
+        if (recovery.blockedSince < 0f)
+            recovery.blockedSince = now;
+
+        return now - recovery.blockedSince >= BlockedRecoveryDelay;
     }
 
     public void PlaceKeysForDay(int day)

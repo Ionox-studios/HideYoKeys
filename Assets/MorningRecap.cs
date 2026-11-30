@@ -55,7 +55,7 @@ public class MorningRecap : MonoBehaviour
         new() { aboveScore = 500, bonus = 200, line = "Something is really off." }
     };
 
-    [Header("Final score dialogue")]
+    [Header("Night score dialogue")]
     [SerializeField] private ScoreReaction[] scoreReactions =
     {
         new() { minimumScore = 250, line = "I am starting to feel like she's gone finally." },
@@ -70,7 +70,7 @@ public class MorningRecap : MonoBehaviour
     private int keyBonus;
     private int drawerBonus;
     private int noticeChange;
-    private int FinalScore => itemScore + searchBonus + messBonus + keyBonus + drawerBonus;
+    private int NightScore => itemScore + searchBonus + messBonus + keyBonus + drawerBonus;
     private string sleepResult;
     private string searchResult;
     private string keyResult;
@@ -122,10 +122,14 @@ public class MorningRecap : MonoBehaviour
 
             MessReaction mess = GetMessReaction(roomScores[index]);
             string line = searchLine.Replace("{0}", room.roomName);
+            if (pointsPerRoomSearched > 0)
+                line += $" (+{pointsPerRoomSearched})";
             if (mess != null)
             {
                 messBonus += mess.bonus;
                 line += " " + mess.line;
+                if (mess.bonus > 0)
+                    line += $" (+{mess.bonus})";
             }
             visits.Add(line);
 
@@ -147,8 +151,12 @@ public class MorningRecap : MonoBehaviour
             keyResult = inDrawer ? keysInDrawerLine : inside ? keysInsideLine : keysOutLine;
             keyBonus = inside ? hiddenKeysBonus : 0;
             drawerBonus = inDrawer ? drawerKeysBonus : 0;
+            if (keyBonus > 0)
+                keyResult += $" (+{keyBonus} hidden)";
+            if (drawerBonus > 0)
+                keyResult += $" (+{drawerBonus} drawer)";
         }
-        int score = FinalScore;
+        int score = NightScore;
         finalReaction = GetScoreReaction(score)?.line;
         var (minimum, maximum) = GetScoreThresholds(day);
         noticeChange = score < minimum ? -1 : score > maximum ? 1 : 0;
@@ -173,9 +181,9 @@ public class MorningRecap : MonoBehaviour
                 hisFont, red, 36f, TextAlignmentOptions.Center);
             recapText = CreateLabel("Search and reaction", panel, new(0.12f, 0.29f), new(0.88f, 0.81f),
                 hisFont, red, 26f, TextAlignmentOptions.TopLeft);
-            scoreText = CreateLabel("Final score and notice", panel, new(0.06f, 0.14f), new(0.94f, 0.28f),
+            scoreText = CreateLabel("Night score and notice", panel, new(0.06f, 0.14f), new(0.94f, 0.28f),
                 uiFont, Color.white, 26f, TextAlignmentOptions.Center);
-            thresholdText = CreateLabel("Day score thresholds", panel, new(0.06f, 0.08f), new(0.94f, 0.14f),
+            thresholdText = CreateLabel("Tomorrow's thresholds", panel, new(0.06f, 0.08f), new(0.94f, 0.14f),
                 uiFont, Color.white, 18f, TextAlignmentOptions.Center);
             prompt = CreateLabel("Next day", panel, new(0.06f, 0.025f), new(0.94f, 0.08f),
                 uiFont, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);
@@ -193,14 +201,15 @@ public class MorningRecap : MonoBehaviour
             1 => "This was a huge mess, and he's more aware of you.",
             _ => "He is not more or less sure he's being haunted."
         };
-        scoreText.text = $"Final score {FinalScore}\n"
+        scoreText.text = $"Night score {NightScore}\n"
             + $"Total item mess {itemScore}  +  Rooms he had to search to find his keys {searchBonus}\n"
             + $"Mess in those rooms {messBonus}  +  Hidden keys bonus {keyBonus}{drawerScore}\n"
             + $"\n{noticeMessage} His notice is now {notice}.";
-        var (minimum, maximum) = GetScoreThresholds(day);
-        thresholdText.text = $"Day {day} thresholds   |   Below {minimum:N0} loses 1 notice"
+        int nextDay = day + 1;
+        var (minimum, maximum) = GetScoreThresholds(nextDay);
+        thresholdText.text = $"Tomorrow's thresholds: Below {minimum:N0} loses 1 notice"
             + $"   |   {minimum:N0} to {maximum:N0} holds   |   Above {maximum:N0} gains 1 notice";
-        prompt.text = $"Click to start Day {day + 1}";
+        prompt.text = $"Click to start Day {nextDay}";
         prompt.gameObject.SetActive(false);
         CanContinue = false;
         continueAt = Time.unscaledTime + ContinueDelaySeconds;

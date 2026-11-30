@@ -14,7 +14,10 @@ public class IntroSequence : MonoBehaviour
     private const float BlackoutFadeSeconds = 0.45f;
     private const float BlackoutHoldSeconds = 0.35f;
 
-    private const string Objective = "Hide his keys and move his stuff, if he feels you are gone he'll move out. Find clues to  figure out who you both are.";
+    private const string Objective = "Hide his keys and move his stuff, if he feels you are gone he'll move out.\n"
+        + "If his notice drops to 0 he will leave.\n"
+        + "Find clues to  figure out who you both are.\n"
+        + "For every clue I find, something changes.";
 
     private static readonly string[] HerPages =
     {
