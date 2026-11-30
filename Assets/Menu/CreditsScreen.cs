@@ -90,23 +90,23 @@ public sealed class CreditsScreen : MonoBehaviour, IPointerClickHandler
 
     private static string Group(string title) => $"<size=24><b><color=#FFEDC5>{title}</color></b></size>";
 
-    private const string TeamCredits = @"<size=36><b>Cdcox</b></size>
+    private const string TeamCredits = @"<size=36>Cdcox</size>
 Sound design, programming,
 game concept
 
-<size=36><b>Caligo</b></size>
+<size=36>Caligo</size>
 Room art, game director,
 game concept, endings, writing
 
-<size=36><b>Grizzely</b></size>
-Item art, <b>Room art,
-Ghost's character design</b>
+<size=36>Grizzely</size>
+Item art, room art,
+ghost's character design
 
-<size=36><b>Salsafight</b></size>
+<size=36>Salsafight</size>
 Game concept
 
-<size=36><b>Kat</b></size>
-GUI, hints, Main Menu Art,
+<size=36>Kat</size>
+GUI, hints, main menu art,
 woman's font";
 
     private string AssetCredits() => $@"{Group("SOUND EFFECTS · FREESOUND")}

@@ -4,6 +4,7 @@ public class SoundMeter : MonoBehaviour
 {
     internal const float DefaultMinimumImpactSpeed = 0.5f;
     internal const float DefaultImpactCooldownSeconds = 0.2f;
+    private const float DayStartSettlingSeconds = 2f;
 
     [Min(1f)] public float maxSoundPoints = 100f;
     [Min(0f)] public float openingCost = 3f;
@@ -32,6 +33,7 @@ public class SoundMeter : MonoBehaviour
 
     private AudioSource soundEffectsAudio;
     private float noiseMultiplier = 1f;
+    private double settlingEndsAt;
 
     public static SoundMeter Active { get; private set; }
     public float CurrentPoints { get; private set; }
@@ -57,7 +59,7 @@ public class SoundMeter : MonoBehaviour
         }
 
         Active = this;
-        nightClock.NightStarted += Refill;
+        nightClock.NightStarted += BeginDay;
     }
 
     private void OnDisable()
@@ -66,7 +68,7 @@ public class SoundMeter : MonoBehaviour
             return;
 
         if (nightClock != null)
-            nightClock.NightStarted -= Refill;
+            nightClock.NightStarted -= BeginDay;
         Active = null;
     }
 
@@ -89,8 +91,11 @@ public class SoundMeter : MonoBehaviour
     internal void RecordImpact(float speed, Vector3 position, bool involvesHeldItem, bool isHeld,
         bool isDropImpact, AudioClip itemDropClip)
     {
-        float cost = Mathf.Min(speed * impactPointsPerSpeed, maxImpactCost);
         bool isUnheldImpact = !involvesHeldItem && !isDropImpact;
+        if (isUnheldImpact && Time.timeAsDouble < settlingEndsAt)
+            return;
+
+        float cost = Mathf.Min(speed * impactPointsPerSpeed, maxImpactCost);
         if (involvesHeldItem)
             cost *= Mathf.Clamp01(heldImpactMultiplier);
         else if (isUnheldImpact)
@@ -116,6 +121,13 @@ public class SoundMeter : MonoBehaviour
         PlaySound(boundaryImpactClip, 0.5f);
 
         PlaySoundWave(position, boundaryWaveColor);
+    }
+
+    private void BeginDay()
+    {
+        // Returned items and the newly placed keys need time to settle.
+        settlingEndsAt = Time.timeAsDouble + DayStartSettlingSeconds;
+        Refill();
     }
 
     private void Refill()
