@@ -15,7 +15,7 @@ public class IntroSequence : MonoBehaviour
     private const float BlackoutHoldSeconds = 0.35f;
 
     private const string Objective = "Hide his keys and move his stuff, if he feels you are gone he'll move out.\n"
-        + "If his notice drops to 0 he will leave.\n"
+        + "If his paranoia drops to 0 he will leave.\n"
         + "Find clues to  figure out who you both are.\n"
         + "For every clue I find, something changes.";
 
@@ -25,7 +25,7 @@ public class IntroSequence : MonoBehaviour
             + "And then you came along.\n\n"
             + "My arms would phase right through you and you couldn't hear me. I couldn't even see you in the day time.\n\n"
             + "At first, I could only move your house keys...",
-        "Please notice me.\n\nDon't leave me.\n\n...\n\nI won't let you leave."
+        "Please pay attention to me.\n\nDon't leave me.\n\n...\n\nI won't let you leave."
     };
 
     private static readonly string[] HisPages =

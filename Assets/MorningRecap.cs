@@ -38,12 +38,12 @@ public class MorningRecap : MonoBehaviour
     [SerializeField] private SearchRoom[] searchOrder = Array.Empty<SearchRoom>();
 
     [Header("Search dialogue and bonuses")]
-    [SerializeField] private string wokeLine = "I was awoken by a sound.";
+    [SerializeField] private string wokeLine = "A sound woke me up.";
     [SerializeField] private string sleptLine = "I slept the whole night through.";
-    [SerializeField] private string searchLine = "I searched in the {0}.";
-    [SerializeField] private string keysOutLine = "They were sitting out.";
+    [SerializeField] private string searchLine = "I searched the {0}.";
+    [SerializeField] private string keysOutLine = "Thankfully, they were sitting out.";
     [SerializeField] private string keysInsideLine = "I had to look inside everything to find them.";
-    [SerializeField] private string keysInDrawerLine = "It was in a drawer that's really weird";
+    [SerializeField] private string keysInDrawerLine = "Why would I put it in a drawer?";
     [SerializeField] private string keysMissingLine = "I couldn't find my keys.";
     [SerializeField, Min(0)] private int pointsPerRoomSearched = 50;
     [SerializeField, Min(0)] private int hiddenKeysBonus = 100;
@@ -58,18 +58,19 @@ public class MorningRecap : MonoBehaviour
     [Header("Night score dialogue")]
     [SerializeField] private ScoreReaction[] scoreReactions =
     {
-        new() { minimumScore = 250, line = "I am starting to feel like she's gone finally." },
-        new() { minimumScore = 500, line = "How drunk was I last night? I made such a mess." },
-        new() { minimumScore = 1000, line = "Holy shit, something is very wrong." }
+        new() { minimumScore = 250, line = "I think I'm getting over her... I'll move out soon." },
+        new() { minimumScore = 500, line = "How drunk was I last night? I must've trashed my own place." },
+        new() { minimumScore = 1000, line = "...Something's wrong. Someone must be moving my stuff." }
     };
 
     private ScoreZone startingRoom;
     private int itemScore;
+    private int roomsSearched;
     private int searchBonus;
     private int messBonus;
     private int keyBonus;
     private int drawerBonus;
-    private int noticeChange;
+    private int paranoiaChange;
     private int NightScore => itemScore + searchBonus + messBonus + keyBonus + drawerBonus;
     private string sleepResult;
     private string searchResult;
@@ -80,6 +81,8 @@ public class MorningRecap : MonoBehaviour
     private TMP_Text sleepText;
     private TMP_Text recapText;
     private TMP_Text scoreText;
+    private TMP_Text totalText;
+    private TMP_Text paranoiaText;
     private TMP_Text thresholdText;
     private TMP_Text prompt;
     private float continueAt;
@@ -138,7 +141,8 @@ public class MorningRecap : MonoBehaviour
         }
 
         searchResult = string.Join("\n", visits);
-        searchBonus = visits.Count * pointsPerRoomSearched;
+        roomsSearched = visits.Count;
+        searchBonus = roomsSearched * pointsPerRoomSearched;
         keyResult = keysMissingLine;
         keyBonus = drawerBonus = 0;
         if (foundIndex >= 0)
@@ -151,16 +155,12 @@ public class MorningRecap : MonoBehaviour
             keyResult = inDrawer ? keysInDrawerLine : inside ? keysInsideLine : keysOutLine;
             keyBonus = inside ? hiddenKeysBonus : 0;
             drawerBonus = inDrawer ? drawerKeysBonus : 0;
-            if (keyBonus > 0)
-                keyResult += $" (+{keyBonus} hidden)";
-            if (drawerBonus > 0)
-                keyResult += $" (+{drawerBonus} drawer)";
         }
         int score = NightScore;
         finalReaction = GetScoreReaction(score)?.line;
         var (minimum, maximum) = GetScoreThresholds(day);
-        noticeChange = score < minimum ? -1 : score > maximum ? 1 : 0;
-        return noticeChange;
+        paranoiaChange = score < minimum ? -1 : score > maximum ? 1 : 0;
+        return paranoiaChange;
     }
 
     private static (long minimum, long maximum) GetScoreThresholds(int day)
@@ -169,7 +169,7 @@ public class MorningRecap : MonoBehaviour
         return (500 + increase, 1000 + increase);
     }
 
-    internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont, int day, long notice)
+    internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont, TMP_FontAsset herFont, int day, long paranoia)
     {
         if (background == null)
         {
@@ -177,12 +177,20 @@ public class MorningRecap : MonoBehaviour
             background = panel.gameObject;
             panel.gameObject.AddComponent<Image>().color = Color.black;
             var red = new Color32(255, 114, 114, 255);
-            sleepText = CreateLabel("Sleep result", panel, new(0.06f, 0.83f), new(0.94f, 0.95f),
+            sleepText = CreateLabel("Sleep result", panel, new(0.06f, 0.82f), new(0.94f, 0.96f),
                 hisFont, red, 36f, TextAlignmentOptions.Center);
-            recapText = CreateLabel("Search and reaction", panel, new(0.12f, 0.29f), new(0.88f, 0.81f),
+            recapText = CreateLabel("Search and reaction", panel, new(0.12f, 0.52f), new(0.88f, 0.80f),
                 hisFont, red, 26f, TextAlignmentOptions.TopLeft);
-            scoreText = CreateLabel("Night score and notice", panel, new(0.06f, 0.14f), new(0.94f, 0.28f),
+            scoreText = CreateLabel("Score breakdown", panel, new(0.06f, 0.30f), new(0.94f, 0.51f),
                 uiFont, Color.white, 26f, TextAlignmentOptions.Center);
+            var divider = CreateRegion("Score divider", panel, new(0.27f, 0.288f), new(0.73f, 0.290f));
+            var dividerImage = divider.gameObject.AddComponent<Image>();
+            dividerImage.color = Color.gray;
+            dividerImage.raycastTarget = false;
+            totalText = CreateLabel("Night score total", panel, new(0.06f, 0.23f), new(0.94f, 0.28f),
+                uiFont, Color.white, 28f, TextAlignmentOptions.Center);
+            paranoiaText = CreateLabel("Paranoia result", panel, new(0.06f, 0.145f), new(0.94f, 0.22f),
+                herFont, Color.white, 26f, TextAlignmentOptions.Center);
             thresholdText = CreateLabel("Tomorrow's thresholds", panel, new(0.06f, 0.08f), new(0.94f, 0.14f),
                 uiFont, Color.white, 18f, TextAlignmentOptions.Center);
             prompt = CreateLabel("Next day", panel, new(0.06f, 0.025f), new(0.94f, 0.08f),
@@ -190,25 +198,31 @@ public class MorningRecap : MonoBehaviour
         }
 
         background.SetActive(true);
-        sleepText.text = sleepResult;
-        recapText.text = string.IsNullOrEmpty(searchResult) ? keyResult : $"{searchResult}\n\n{keyResult}";
+        sleepText.text = $"{sleepResult}\nNow it's time to go to work!\n...Where are my keys?";
+        recapText.text = string.IsNullOrEmpty(searchResult) ? keyResult : $"{searchResult}\n{keyResult}";
         if (!string.IsNullOrWhiteSpace(finalReaction))
-            recapText.text += $"\n\n{finalReaction}";
-        string drawerScore = drawerBonus > 0 ? $"  +  Keys in a drawer bonus {drawerBonus}" : string.Empty;
-        string noticeMessage = noticeChange switch
+            recapText.text += $"\n{finalReaction}";
+
+        string roomUnit = roomsSearched == 1 ? "room" : "rooms";
+        scoreText.text = $"Number of rooms searched: {roomsSearched} {roomUnit} (+{searchBonus:N0} pts)\n"
+            + $"Searched room chaos points: +{messBonus:N0} pts\n"
+            + $"Total item chaos: {itemScore:+#,0;-#,0;+0} pts\n"
+            + $"Hidden key bonus: +{keyBonus:N0} pts";
+        if (drawerBonus > 0)
+            scoreText.text += $"\nDrawer bonus: +{drawerBonus:N0} pts";
+        totalText.text = $"<b>Night score total: {NightScore:+#,0;-#,0;+0} pts</b>";
+
+        string paranoiaMessage = paranoiaChange switch
         {
-            -1 => "There was not much mess, and he notices you less.",
-            1 => "This was a huge mess, and he's more aware of you.",
-            _ => "He is not more or less sure he's being haunted."
+            -1 => "There was not much mess, and he notices me less.",
+            1 => "There was a lot of mess, and he notices me more.",
+            _ => "He notices me about as much as before."
         };
-        scoreText.text = $"Night score {NightScore}\n"
-            + $"Total item mess {itemScore}  +  Rooms he had to search to find his keys {searchBonus}\n"
-            + $"Mess in those rooms {messBonus}  +  Hidden keys bonus {keyBonus}{drawerScore}\n"
-            + $"\n{noticeMessage} His notice is now {notice}.";
+        paranoiaText.text = $"{paranoiaMessage} His Paranoia Score is now {paranoia}.";
         int nextDay = day + 1;
         var (minimum, maximum) = GetScoreThresholds(nextDay);
-        thresholdText.text = $"Tomorrow's thresholds: Below {minimum:N0} loses 1 notice"
-            + $"   |   {minimum:N0} to {maximum:N0} holds   |   Above {maximum:N0} gains 1 notice";
+        thresholdText.text = $"Tomorrow's thresholds: Below {minimum:N0} pts = -1 Paranoia"
+            + $"   |   {minimum:N0}–{maximum:N0} pts = +0 Paranoia   |   Above {maximum:N0} pts = +1 Paranoia";
         prompt.text = $"Click to start Day {nextDay}";
         prompt.gameObject.SetActive(false);
         CanContinue = false;

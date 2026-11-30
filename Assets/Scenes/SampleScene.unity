@@ -9125,14 +9125,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1690787915}
     m_Modifications:
-    - target: {fileID: 6091428387476302898, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
-      propertyPath: openVisual
-      value: 
-      objectReference: {fileID: 1061266929}
-    - target: {fileID: 6091428387476302898, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
-      propertyPath: closedVisual
-      value: 
-      objectReference: {fileID: 1882171632395855465}
     - target: {fileID: 7085019219336179344, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
       propertyPath: m_Name
       value: Desk
@@ -9193,7 +9185,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4213816860732492346, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+    - {fileID: 5339373931279081008, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+    - {fileID: 6091428387476302898, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
     m_RemovedGameObjects:
     - {fileID: 8131400498001038206, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
     m_AddedGameObjects:
@@ -9921,30 +9916,30 @@ MonoBehaviour:
   keys: {fileID: 7200000003609907805}
   searchCamera: {fileID: 1050982469}
   searchOrder:
-  - roomName: Living Room
+  - roomName: living room
     zone: {fileID: 7100000000000000023}
     cameraPosition: {fileID: 0}
-  - roomName: Bathroom
+  - roomName: bathroom
     zone: {fileID: 7100000000000000003}
     cameraPosition: {fileID: 0}
-  - roomName: Laundry Room
+  - roomName: laundry room
     zone: {fileID: 7100000000000000007}
     cameraPosition: {fileID: 0}
-  - roomName: Kitchen
+  - roomName: kitchen
     zone: {fileID: 7100000000000000011}
     cameraPosition: {fileID: 0}
-  - roomName: Bedroom
+  - roomName: bedroom
     zone: {fileID: 7100000000000000015}
     cameraPosition: {fileID: 0}
-  - roomName: Office
+  - roomName: office
     zone: {fileID: 7100000000000000019}
     cameraPosition: {fileID: 0}
-  wokeLine: I was awoken by a sound.
+  wokeLine: A sound woke me up.
   sleptLine: I slept the whole night through.
-  searchLine: I searched in the {0}.
-  keysOutLine: They were sitting out.
+  searchLine: I searched the {0}.
+  keysOutLine: Thankfully, they were sitting out.
   keysInsideLine: I had to look inside everything to find them.
-  keysInDrawerLine: It was in a drawer that's really weird
+  keysInDrawerLine: Why would I put it in a drawer?
   keysMissingLine: I couldn't find my keys.
   pointsPerRoomSearched: 50
   hiddenKeysBonus: 100
@@ -9958,11 +9953,11 @@ MonoBehaviour:
     line: Something is really off.
   scoreReactions:
   - minimumScore: 250
-    line: I am starting to feel like she's gone finally.
+    line: I think I'm getting over her... I'll move out soon.
   - minimumScore: 500
-    line: How drunk was I last night? I made such a mess.
+    line: How drunk was I last night? I must've trashed my own place.
   - minimumScore: 1000
-    line: Holy shit, something is very wrong.
+    line: ...Something's wrong. Someone must be moving my stuff.
 --- !u!114 &537550547
 MonoBehaviour:
   m_ObjectHideFlags: 0

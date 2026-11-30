@@ -172,7 +172,8 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
     {
         ShowOverlay(string.Empty);
         TMP_FontAsset hisFont = intro != null && intro.HisFace != null ? intro.HisFace : overlayText.font;
-        morningRecap.Show(overlayText.font, hisFont, Day, GameScore);
+        TMP_FontAsset herFont = intro != null && intro.HerFace != null ? intro.HerFace : overlayText.font;
+        morningRecap.Show(overlayText.font, hisFont, herFont, Day, GameScore);
         nightClock.PlayMusic(searchMusic, loop: true);
     }
 
