@@ -29,7 +29,7 @@ public class ItemDescriptionNote : MonoBehaviour
         var bottomRight = new Vector2(1f, 0f);
         panel = OverlayLayout.CreateRegion("Item description note", transform, bottomRight, bottomRight);
         panel.pivot = bottomRight;
-        panel.anchoredPosition = new Vector2(-79f, 421f);
+        panel.anchoredPosition = new Vector2(-50f, 421f);
         panel.sizeDelta = new Vector2(208f, 202f);
         panel.localRotation = Quaternion.Euler(0f, 0f, 4f);
 

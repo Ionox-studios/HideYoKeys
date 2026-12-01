@@ -28187,7 +28187,7 @@ PrefabInstance:
       objectReference: {fileID: 1168458692}
     - target: {fileID: 4386788697553289412, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: itemDescription
-      value: They must really be into this cat stuff! I wonder what it opens.
+      value: Cute charm! It might unlock that [DOOR] there.
       objectReference: {fileID: 0}
     - target: {fileID: 4504860915639622325, guid: 8730cd078bcfe7f46b23aaadd81f0840, type: 3}
       propertyPath: m_LocalPosition.x

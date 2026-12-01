@@ -92,7 +92,7 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         if (undiscovered.Count == 0 && blackout == null)
             ShowMemory();
         else
-            note.Show("I don't want to go there yet");
+            note.Show("Something seems off... I'll come back to it later.");
     }
 
     internal void TouchOfficeDoor(GameObject item)
