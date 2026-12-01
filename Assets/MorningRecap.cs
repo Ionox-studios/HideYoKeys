@@ -8,6 +8,7 @@ using static OverlayLayout;
 public class MorningRecap : MonoBehaviour
 {
     private const int DailyScoreIncrease = 250;
+    private const int LastScoreIncreaseNight = 4;
     private const float ContinueDelaySeconds = 1f;
 
     [Serializable]
@@ -165,7 +166,7 @@ public class MorningRecap : MonoBehaviour
 
     private static (long minimum, long maximum) GetScoreThresholds(int day)
     {
-        long increase = (day - 1L) * DailyScoreIncrease;
+        long increase = (Math.Min(day, LastScoreIncreaseNight) - 1L) * DailyScoreIncrease;
         return (500 + increase, 1000 + increase);
     }
 

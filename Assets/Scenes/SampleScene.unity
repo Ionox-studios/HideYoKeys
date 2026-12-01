@@ -17726,7 +17726,7 @@ RectTransform:
   m_GameObject: {fileID: 966152791}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.9, y: 0.9, z: 1}
+  m_LocalScale: {x: 0.855, y: 0.855, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1576512546}
@@ -19973,7 +19973,7 @@ RectTransform:
   m_GameObject: {fileID: 1052371954}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.9, y: 0.9, z: 1}
+  m_LocalScale: {x: 0.855, y: 0.855, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2147400409}
@@ -40777,7 +40777,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -55, y: 28}
+  m_AnchoredPosition: {x: -27.5, y: 28}
   m_SizeDelta: {x: 264, y: 228.27724}
   m_Pivot: {x: 1, y: 0}
 --- !u!114 &2147400202
@@ -41346,7 +41346,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -55, y: 276}
+  m_AnchoredPosition: {x: -27.5, y: 276}
   m_SizeDelta: {x: 264, y: 103.56923}
   m_Pivot: {x: 1, y: 0}
 --- !u!222 &2147400503
@@ -42719,14 +42719,14 @@ RectTransform:
   m_GameObject: {fileID: 2147410121}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.95, y: 0.95, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2147400301}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -156, y: -152}
+  m_AnchoredPosition: {x: -111, y: -152}
   m_SizeDelta: {x: 200, y: 232}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2147410123
@@ -42916,10 +42916,10 @@ MonoBehaviour:
     picture: {fileID: 2147411033}
   - frame: {fileID: 2147411046}
     picture: {fileID: 2147411057}
-  - frame: {fileID: 2147411070}
-    picture: {fileID: 2147411081}
   - frame: {fileID: 2147411094}
     picture: {fileID: 2147411105}
+  - frame: {fileID: 2147411070}
+    picture: {fileID: 2147411081}
   leftPhotos: {fileID: 2147411121}
   rightPhotos: {fileID: 2147411123}
 --- !u!114 &2147410125
@@ -43052,7 +43052,7 @@ MonoBehaviour:
   m_FontData:
     m_Font: {fileID: 12800000, guid: 8c13a0b8456949f18821645ac65123e9, type: 3}
     m_FontSize: 24
-    m_FontStyle: 0
+    m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 1
     m_MaxSize: 24
@@ -43062,9 +43062,9 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Drag to move
+  m_Text: '[Left-click] + Drag to move objects
 
-    Shift + drag to raise or lower'
+    Hold down [Shift] to raise/lower an item'
 --- !u!1 &2147410135
 GameObject:
   m_ObjectHideFlags: 0
@@ -43103,7 +43103,7 @@ RectTransform:
   m_AnchorMin: {x: 0.549, y: 0}
   m_AnchorMax: {x: 0.549, y: 0}
   m_AnchoredPosition: {x: 0, y: 66}
-  m_SizeDelta: {x: 304, y: 64}
+  m_SizeDelta: {x: 440, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2147410137
 CanvasRenderer:
@@ -51805,8 +51805,8 @@ Transform:
   m_GameObject: {fileID: 4378897938924217294}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.06, y: 0.56, z: 1.84}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
+  m_LocalPosition: {x: -4.0764, y: 0.5936, z: 1.84}
+  m_LocalScale: {x: 0.88, y: 0.88, z: 0.88}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1222043625391411459}
