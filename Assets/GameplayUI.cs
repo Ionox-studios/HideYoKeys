@@ -14,7 +14,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
     private enum DayPhase { Introduction, Night, Morning, EndingTransition, Ending }
 
     private const float WakeUpSeconds = 1f;
-    private const int InsanityParanoia = 6;
+    private const int InsanityParanoia = 5;
     private const string InsanityMonologue = "WHERE ARE MY KEYS?  I SEARCHED THE LIVING ROOM. WOW, THIS IS CRAZY MESSY. "
         + "I SEARCHED THE BATHROOM. WOW, THIS IS CRAZY MESSY. I SEARCHED THE LAUNDRY ROOM. WOW, THIS IS CRAZY MESSY. "
         + "I SEARCHED THE KITCHEN. WOW, THIS IS CRAZY MESSY. I SEARCHED THE BEDROOM. WOW, THIS IS CRAZY MESSY. "
@@ -195,7 +195,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
         morningRecap.CaptureStart();
         phase = DayPhase.Night;
         HideOverlay();
-        nightClock.StartNight();
+        nightClock.StartNight(Day == 1 ? roomTransitions : null);
     }
 
     private void LateUpdate()

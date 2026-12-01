@@ -28,6 +28,7 @@ public class RoomTransitions : MonoBehaviour
     private InputAction nextAction;
     private bool initialized;
     public int CurrentRoom { get; private set; }
+    internal bool HasChangedRoom { get; private set; }
     public bool IsUnlocked { get; private set; }
     internal bool IsMovementPaused { get; set; }
     internal Camera ViewCamera => viewCamera;
@@ -140,6 +141,7 @@ public class RoomTransitions : MonoBehaviour
 
         viewCamera.transform.position = viewpoint.position;
         CurrentRoom = index;
+        HasChangedRoom = true;
 
         if (held != null) held.OnRoomChanged(viewCamera);
         Physics.SyncTransforms();

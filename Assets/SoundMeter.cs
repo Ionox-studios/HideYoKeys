@@ -5,6 +5,7 @@ public class SoundMeter : MonoBehaviour
     internal const float DefaultMinimumImpactSpeed = 0.5f;
     internal const float DefaultImpactCooldownSeconds = 0.2f;
     private const float DayStartSettlingSeconds = 2f;
+    private const float BedroomCostMultiplier = 1.1f;
 
     [Min(1f)] public float maxSoundPoints = 100f;
     [Min(0f)] public float openingCost = 3f;
@@ -20,6 +21,7 @@ public class SoundMeter : MonoBehaviour
     [Min(0f)] public float recoveryPerSecond = 3f;
 
     [SerializeField] private NightClock nightClock;
+    [SerializeField] private ScoreZone bedroomZone;
     [SerializeField] private SoundSpectrum spectrum;
     [SerializeField] private ParanoiaGauge paranoiaGauge;
     [Tooltip("Optional one-shot particle prefab placed at the source of each sound.")]
@@ -144,7 +146,8 @@ public class SoundMeter : MonoBehaviour
         if (nightClock == null || !nightClock.IsPlayingNight || cost <= 0f)
             return;
 
-        SetPoints(CurrentPoints - cost * noiseMultiplier);
+        float roomMultiplier = bedroomZone != null && bedroomZone.Contains(position) ? BedroomCostMultiplier : 1f;
+        SetPoints(CurrentPoints - cost * noiseMultiplier * roomMultiplier);
         float loudness = Mathf.Clamp01(cost / Mathf.Max(1f, maxImpactCost));
         if (spectrum != null)
             spectrum.PlayBurst(loudness * noiseMultiplier);

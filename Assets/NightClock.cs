@@ -35,6 +35,7 @@ public class NightClock : MonoBehaviour
     private int nightMinutes;
     private float elapsedSeconds;
     private bool isRunning;
+    private RoomTransitions firstNightRooms;
     private AudioClip hidingMusic;
     private bool loopHidingMusic;
 
@@ -75,7 +76,7 @@ public class NightClock : MonoBehaviour
 
     private void Update()
     {
-        if (!IsPlayingNight)
+        if (!IsPlayingNight || (firstNightRooms != null && !firstNightRooms.HasChangedRoom))
         {
             return;
         }
@@ -88,7 +89,9 @@ public class NightClock : MonoBehaviour
             EndNight();
     }
 
-    public void StartNight()
+    public void StartNight() => StartNight(null);
+
+    internal void StartNight(RoomTransitions waitForFirstExit)
     {
         if (!isActiveAndEnabled)
         {
@@ -96,6 +99,7 @@ public class NightClock : MonoBehaviour
         }
 
         ResetTime(startMinute);
+        firstNightRooms = waitForFirstExit;
         WokeFromSound = false;
         isRunning = true;
         PlayMusic(hidingMusic, loopHidingMusic);
