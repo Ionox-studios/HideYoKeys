@@ -1,13 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Openable))]
 public sealed class ContainerContents : MonoBehaviour
 {
+    private enum InteriorShape { Box, TaperedHexagon }
+
+    private const float HexagonEndWidth = 0.478f;
+
     [SerializeField] private Vector3 interiorCenter;
     [Tooltip("Local size of the storage space. Leave at zero to use this object's mesh bounds.")]
     [SerializeField] private Vector3 interiorSize;
+    [SerializeField] private InteriorShape interiorShape;
+    [SerializeField, Range(0f, 1f)] private float hexagonBottomScale = 1f;
 
     private sealed class StoredItem
     {
@@ -96,6 +105,12 @@ public sealed class ContainerContents : MonoBehaviour
 
     internal bool IsStoring(DragAndDropEvents item) => contents.ContainsKey(item);
 
+    internal void CollectStoredItems(HashSet<DragAndDropEvents> items)
+    {
+        if (isClosed && isActiveAndEnabled)
+            items.UnionWith(contents.Keys);
+    }
+
     internal bool TryStoreReturnedItem(DragAndDropEvents item, Vector3 position)
     {
         return isClosed && TryStore(item, position, Interior);
@@ -104,7 +119,7 @@ public sealed class ContainerContents : MonoBehaviour
     private bool TryStore(DragAndDropEvents item, Vector3 position, Bounds interior)
     {
         if (transform.IsChildOf(item.transform) || contents.ContainsKey(item)
-            || !interior.Contains(transform.InverseTransformPoint(position)))
+            || !ContainsPosition(interior, transform.InverseTransformPoint(position)))
             return false;
 
         var colliders = new List<Collider>();
@@ -142,6 +157,25 @@ public sealed class ContainerContents : MonoBehaviour
         return true;
     }
 
+    private bool ContainsPosition(Bounds interior, Vector3 position)
+    {
+        if (!interior.Contains(position))
+            return false;
+        if (interiorShape == InteriorShape.Box)
+            return true;
+
+        Vector3 extents = interior.extents;
+        if (extents.x <= 0f || extents.y <= 0f || extents.z <= 0f)
+            return false;
+
+        Vector3 offset = position - interior.center;
+        float height = Mathf.InverseLerp(interior.min.y, interior.max.y, position.y);
+        float scale = Mathf.Lerp(hexagonBottomScale, 1f, height);
+        float length = Mathf.Abs(offset.z) / extents.z;
+        float width = Mathf.Abs(offset.x) / extents.x;
+        return length <= scale && width + (1f - HexagonEndWidth) * length <= scale;
+    }
+
     internal void ReleaseItem(DragAndDropEvents item)
     {
         if (contents.Remove(item, out StoredItem stored))
@@ -166,15 +200,40 @@ public sealed class ContainerContents : MonoBehaviour
             stored.body.isKinematic = stored.wasKinematic;
     }
 
-    private void OnDrawGizmosSelected()
+#if UNITY_EDITOR
+    private static readonly Vector2[] HexagonCorners =
+    {
+        new(-HexagonEndWidth, -1f), new(HexagonEndWidth, -1f), new(1f, 0f),
+        new(HexagonEndWidth, 1f), new(-HexagonEndWidth, 1f), new(-1f, 0f)
+    };
+
+    public void DrawCaptureOutline()
     {
         Bounds interior = Interior;
-        Matrix4x4 previousMatrix = Gizmos.matrix;
-        Color previousColor = Gizmos.color;
-        Gizmos.matrix = transform.localToWorldMatrix;
-        Gizmos.color = Color.cyan;
-        Gizmos.DrawWireCube(interior.center, interior.size);
-        Gizmos.matrix = previousMatrix;
-        Gizmos.color = previousColor;
+        using var scope = new Handles.DrawingScope(Color.cyan, transform.localToWorldMatrix);
+        if (interiorShape == InteriorShape.TaperedHexagon)
+        {
+            for (int i = 0; i < HexagonCorners.Length; i++)
+            {
+                int next = (i + 1) % HexagonCorners.Length;
+                Vector3 top = HexagonVertex(interior, i, 1f, 1f);
+                Vector3 bottom = HexagonVertex(interior, i, -1f, hexagonBottomScale);
+                Handles.DrawLine(top, HexagonVertex(interior, next, 1f, 1f), 2f);
+                Handles.DrawLine(bottom, HexagonVertex(interior, next, -1f, hexagonBottomScale), 2f);
+                Handles.DrawLine(top, bottom, 2f);
+            }
+        }
+        else
+        {
+            Handles.DrawWireCube(interior.center, interior.size);
+        }
     }
+
+    private static Vector3 HexagonVertex(Bounds interior, int index, float side, float scale)
+    {
+        Vector2 corner = HexagonCorners[index];
+        return interior.center + Vector3.Scale(interior.extents,
+            new Vector3(corner.x * scale, side, corner.y * scale));
+    }
+#endif
 }

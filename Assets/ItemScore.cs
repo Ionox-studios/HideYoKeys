@@ -52,7 +52,9 @@ public class ItemScore : MonoBehaviour
         }
     }
 
-    public void CaptureDayStart()
+    public void CaptureDayStart() => CaptureDayStart(false);
+
+    internal void CaptureDayStart(bool storedInClosedFurniture)
     {
         body = GetComponent<Rigidbody>();
         if (scoringCamera == null)
@@ -78,7 +80,7 @@ public class ItemScore : MonoBehaviour
         }
 
         startedHidden = gameObject.activeInHierarchy
-            && CheckHidden(scoringCamera, dayStartRoom?.VisibilityViewpoint);
+            && (storedInClosedFurniture || CheckHidden(scoringCamera, dayStartRoom?.VisibilityViewpoint));
         isHidden = startedHidden;
         nextVisibilityCheck = Time.time + Mathf.Max(0.1f, visibilityCheckInterval);
 
@@ -100,17 +102,25 @@ public class ItemScore : MonoBehaviour
                 Time.time + Mathf.Max(0.1f, visibilityCheckInterval);
         }
 
-        hiddenPoints = 0;
+        UpdateTotal(position, isHidden, false);
+    }
 
-        if (!isDragging && isHidden && !startedHidden && position != dayStartPosition)
-        {
-            hiddenPoints = hiddenBonus;
-        }
+    internal int GetNightScore(bool storedInClosedFurniture)
+    {
+        Vector3 position = ScoringPosition;
+        ScoreZone currentRoom = ScoreZone.FindRoom(position);
+        UpdateDistancePoints(position, currentRoom);
+        UpdateZonePoints(position);
+        bool hidden = storedInClosedFurniture || CheckHidden(scoringCamera, currentRoom?.VisibilityViewpoint);
+        UpdateTotal(position, hidden, storedInClosedFurniture);
+        return totalScore;
+    }
 
-        totalScore = distancePoints
-            + drawerPoints
-            + zonePoints
-            + hiddenPoints;
+    private void UpdateTotal(Vector3 position, bool hidden, bool storedInClosedFurniture)
+    {
+        hiddenPoints = !isDragging && hidden && !startedHidden
+            && (storedInClosedFurniture || position != dayStartPosition) ? hiddenBonus : 0;
+        totalScore = distancePoints + drawerPoints + zonePoints + hiddenPoints;
     }
 
     public void BeginDrag()

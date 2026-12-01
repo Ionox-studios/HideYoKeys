@@ -15,10 +15,26 @@ internal static class SceneScore
     {
         Physics.SyncTransforms();
         RefreshItems();
+        HashSet<DragAndDropEvents> storedItems = CollectStoredItems();
         foreach (ItemScore item in Items)
         {
-            item.CaptureDayStart();
+            item.CaptureDayStart(IsStored(item, storedItems));
         }
+    }
+
+    internal static HashSet<DragAndDropEvents> CollectStoredItems()
+    {
+        var items = new HashSet<DragAndDropEvents>();
+        foreach (ContainerContents container in UnityEngine.Object.FindObjectsByType<ContainerContents>())
+            container.CollectStoredItems(items);
+        foreach (DrawerContents drawer in UnityEngine.Object.FindObjectsByType<DrawerContents>())
+            drawer.CollectStoredItems(items);
+        return items;
+    }
+
+    internal static bool IsStored(ItemScore item, HashSet<DragAndDropEvents> storedItems)
+    {
+        return item.TryGetComponent(out DragAndDropEvents drag) && storedItems.Contains(drag);
     }
 
     public static int GetTotal()

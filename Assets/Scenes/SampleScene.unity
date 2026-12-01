@@ -51219,8 +51219,32 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4186963872525523362, guid: 1578be71a1cea7b4db8f2c37e1e313c8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4079568597098743034}
   m_SourcePrefab: {fileID: 100100000, guid: 1578be71a1cea7b4db8f2c37e1e313c8, type: 3}
+--- !u!1 &4079568597098743033 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4186963872525523362, guid: 1578be71a1cea7b4db8f2c37e1e313c8, type: 3}
+  m_PrefabInstance: {fileID: 4079568597098743032}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4079568597098743034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4079568597098743033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: -2.318, y: 4.5669, z: -1.5486}
+  interiorSize: {x: 1.11, y: 0.507, z: 1.406}
+  interiorShape: 1
+  hexagonBottomScale: 0.43
 --- !u!33 &4081192276350626597
 MeshFilter:
   m_ObjectHideFlags: 0

@@ -50,6 +50,15 @@ public class DrawerContents : MonoBehaviour
         return item != null;
     }
 
+    internal void CollectStoredItems(HashSet<DragAndDropEvents> items)
+    {
+        if (isOpen || !isActiveAndEnabled)
+            return;
+
+        foreach (CapturedItem item in contents)
+            items.Add(item.drag);
+    }
+
     internal bool TryGetInteriorPosition(DragAndDropEvents drag, Vector3 position, out Vector3 interiorPosition)
     {
         if (!isOpen)
@@ -200,6 +209,15 @@ public class DrawerContents : MonoBehaviour
 
 #if UNITY_EDITOR
     public int StartingItemCount => startingContents.Count;
+
+    public void DrawCaptureOutline()
+    {
+        if (openInteriorZone == null)
+            return;
+
+        using var scope = new Handles.DrawingScope(Color.cyan, openInteriorZone.transform.localToWorldMatrix);
+        Handles.DrawWireCube(openInteriorZone.center, openInteriorZone.size);
+    }
 
     public void SetOpenInEditor(bool open, string undoName)
     {

@@ -84,7 +84,7 @@ public class RoomTransitions : MonoBehaviour
     {
         if (!IsUnlocked && initialized && rooms.Length > 1 && dragControlsHint != null)
         {
-            dragControlsHint.text += "\nSwitch rooms while dragging to carry items";
+            dragControlsHint.text += "\nHold LMB + A/D to carry between rooms";
             if (dragControlsBackground != null)
             {
                 Vector2 size = dragControlsBackground.sizeDelta;

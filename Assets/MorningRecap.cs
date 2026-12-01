@@ -98,6 +98,8 @@ public class MorningRecap : MonoBehaviour
     internal int Record(int day, bool wokeFromSound)
     {
         sleepResult = wokeFromSound ? wokeLine : sleptLine;
+        Physics.SyncTransforms();
+        HashSet<DragAndDropEvents> storedItems = SceneScore.CollectStoredItems();
         ScoreZone foundRoom = GetKeysRoom(out bool inDrawer);
         int startIndex = Mathf.Max(0, GetRoomIndex(startingRoom));
         int foundIndex = GetRoomIndex(foundRoom);
@@ -109,10 +111,11 @@ public class MorningRecap : MonoBehaviour
             if (item == null || !item.isActiveAndEnabled)
                 continue;
 
-            itemScore += item.totalScore;
+            int nightItemScore = item.GetNightScore(SceneScore.IsStored(item, storedItems));
+            itemScore += nightItemScore;
             int index = GetRoomIndex(item == keys ? foundRoom : item.CurrentRoom);
             if (index >= 0)
-                roomScores[index] += item.totalScore;
+                roomScores[index] += nightItemScore;
         }
 
         var visits = new List<string>();
@@ -148,11 +151,10 @@ public class MorningRecap : MonoBehaviour
         keyBonus = drawerBonus = 0;
         if (foundIndex >= 0)
         {
-            Physics.SyncTransforms();
             Transform viewpoint = searchOrder[foundIndex].cameraPosition;
             if (viewpoint == null)
                 viewpoint = foundRoom.VisibilityViewpoint;
-            bool inside = inDrawer || keys.CheckHidden(searchCamera, viewpoint);
+            bool inside = SceneScore.IsStored(keys, storedItems) || keys.CheckHidden(searchCamera, viewpoint);
             keyResult = inDrawer ? keysInDrawerLine : inside ? keysInsideLine : keysOutLine;
             keyBonus = inside ? hiddenKeysBonus : 0;
             drawerBonus = inDrawer ? drawerKeysBonus : 0;

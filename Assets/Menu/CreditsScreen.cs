@@ -98,7 +98,7 @@ game concept
 Room art, game director,
 game concept, endings, writing
 
-<size=36>Grizzely</size>
+<size=36>Grizzly</size>
 Item art, room art,
 ghost's character design
 
