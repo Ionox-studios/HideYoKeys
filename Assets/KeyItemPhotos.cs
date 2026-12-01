@@ -7,6 +7,9 @@ using UnityEngine.UI;
 
 public sealed class KeyItemPhotos : MonoBehaviour
 {
+    private const float PhotoLayoutReferenceWidth = 1404f;
+    private const float PhotoLayoutReferenceHeight = 544f;
+    private const float TopHudStackHeight = 331f;
     private const float PopDuration = 0.24f;
     private const float FadeDuration = 5f;
 
@@ -31,6 +34,8 @@ public sealed class KeyItemPhotos : MonoBehaviour
     [SerializeField] private Shader keyItemGlowShader;
     [SerializeField] private KeyItem[] keyItems;
     [SerializeField] private PhotoSlot[] photoSlots;
+    [SerializeField] private RectTransform leftPhotos;
+    [SerializeField] private RectTransform rightPhotos;
 
     private readonly HashSet<GameObject> discoveredItems = new();
     private readonly Dictionary<GameObject, GameObject> glowingItems = new();
@@ -38,9 +43,29 @@ public sealed class KeyItemPhotos : MonoBehaviour
     private Material glowMaterial;
     private bool remainingKeyItemsRevealed;
 
-    private void OnEnable() => DragAndDropEvents.ItemGrabbed += Reveal;
+    private void OnEnable()
+    {
+        FitPhotoLayout();
+        DragAndDropEvents.ItemGrabbed += Reveal;
+    }
 
     private void OnDisable() => DragAndDropEvents.ItemGrabbed -= Reveal;
+
+    private void OnRectTransformDimensionsChange() => FitPhotoLayout();
+
+    private void FitPhotoLayout()
+    {
+        // Both sides use the same photo size and scale from their own anchors.
+        if (transform is RectTransform layout && leftPhotos != null && rightPhotos != null)
+        {
+            float widthScale = layout.rect.width / PhotoLayoutReferenceWidth;
+            float heightScale = (layout.rect.height - TopHudStackHeight) / PhotoLayoutReferenceHeight;
+            float scale = Mathf.Max(0f, Mathf.Min(widthScale, heightScale));
+            var groupScale = new Vector3(scale, scale, 1f);
+            leftPhotos.localScale = groupScale;
+            rightPhotos.localScale = groupScale;
+        }
+    }
 
     internal bool IsKeyItem(GameObject item) => FindKeyItem(item) != null;
     internal bool HasDiscovered(GameObject item) => discoveredItems.Contains(item);
