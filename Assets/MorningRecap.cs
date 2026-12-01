@@ -46,10 +46,11 @@ public class MorningRecap : MonoBehaviour
     [SerializeField] private string keysOutLine = "Thankfully, they were sitting out.";
     [SerializeField] private string keysInsideLine = "I had to look inside everything to find them.";
     [SerializeField] private string keysInDrawerLine = "Why would I put it in a drawer?";
-    [SerializeField] private string keysMissingLine = "I couldn't find my keys.";
+    [SerializeField] private string keysMissingLine = "I eventually found them in the bushes";
     [SerializeField, Min(0)] private int pointsPerRoomSearched = 50;
     [SerializeField, Min(0)] private int hiddenKeysBonus = 500;
     [SerializeField, Min(0)] private int drawerKeysBonus = 250;
+    [SerializeField, Min(0)] private int bushesKeysBonus = 250;
 
     [SerializeField] private MessReaction[] messReactions =
     {
@@ -150,7 +151,8 @@ public class MorningRecap : MonoBehaviour
         roomsSearched = visits.Count;
         searchBonus = roomsSearched * pointsPerRoomSearched;
         keyResult = keysMissingLine;
-        keyBonus = drawerBonus = 0;
+        keyBonus = bushesKeysBonus;
+        drawerBonus = 0;
         if (foundIndex >= 0)
         {
             Transform viewpoint = searchOrder[foundIndex].cameraPosition;

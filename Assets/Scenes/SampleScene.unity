@@ -9894,10 +9894,11 @@ MonoBehaviour:
   keysOutLine: Thankfully, they were sitting out.
   keysInsideLine: I had to look inside everything to find them.
   keysInDrawerLine: Why would I put it in a drawer?
-  keysMissingLine: I couldn't find my keys.
+  keysMissingLine: I eventually found them in the bushes
   pointsPerRoomSearched: 50
   hiddenKeysBonus: 500
   drawerKeysBonus: 250
+  bushesKeysBonus: 250
   messReactions:
   - aboveScore: 200
     bonus: 100
