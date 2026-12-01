@@ -86,10 +86,9 @@ public sealed class PolaroidEnding : MonoBehaviour
         background = panel.gameObject;
         panel.gameObject.AddComponent<Image>().color = backgroundColor;
 
-        bool useHerFace = useHerFont || galleryReplay;
-        TMP_FontAsset storyFont = (useHerFace ? intro?.HerFace : intro?.HisFace) ?? uiFont;
+        TMP_FontAsset storyFont = (useHerFont ? intro?.HerFace : intro?.HisFace) ?? uiFont;
         Color32 storyColor = useHerFont && !useRedText ? new(124, 182, 255, 255) : new(255, 114, 114, 255);
-        float storyMaxFontSize = useHerFace ? IntroSequence.HerStoryMaxFontSize : IntroSequence.HisStoryMaxFontSize;
+        float storyMaxFontSize = useHerFont ? IntroSequence.HerStoryMaxFontSize : IntroSequence.HisStoryMaxFontSize;
         openingText = CreateLabel("Opening", panel, new(0.08f, 0.74f), new(0.92f, 0.97f),
             storyFont, storyColor, storyMaxFontSize, TextAlignmentOptions.Center);
         closingText = CreateLabel("Closing", panel, new(0.08f, 0.09f), new(0.92f, 0.28f),
