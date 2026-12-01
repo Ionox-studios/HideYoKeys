@@ -46,8 +46,8 @@ public class MorningRecap : MonoBehaviour
     [SerializeField] private string keysInDrawerLine = "Why would I put it in a drawer?";
     [SerializeField] private string keysMissingLine = "I couldn't find my keys.";
     [SerializeField, Min(0)] private int pointsPerRoomSearched = 50;
-    [SerializeField, Min(0)] private int hiddenKeysBonus = 100;
-    [SerializeField, Min(0)] private int drawerKeysBonus = 100;
+    [SerializeField, Min(0)] private int hiddenKeysBonus = 500;
+    [SerializeField, Min(0)] private int drawerKeysBonus = 250;
 
     [SerializeField] private MessReaction[] messReactions =
     {
@@ -169,7 +169,8 @@ public class MorningRecap : MonoBehaviour
         return (500 + increase, 1000 + increase);
     }
 
-    internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont, TMP_FontAsset herFont, int day, long paranoia)
+    internal void Show(TMP_FontAsset uiFont, TMP_FontAsset hisFont, TMP_FontAsset herFont, int day, long paranoia,
+        bool hasEnding)
     {
         if (background == null)
         {
@@ -223,7 +224,8 @@ public class MorningRecap : MonoBehaviour
         var (minimum, maximum) = GetScoreThresholds(nextDay);
         thresholdText.text = $"Tomorrow's thresholds: Below {minimum:N0} pts = -1 Paranoia"
             + $"   |   {minimum:N0}–{maximum:N0} pts = +0 Paranoia   |   Above {maximum:N0} pts = +1 Paranoia";
-        prompt.text = $"Click to start Day {nextDay}";
+        thresholdText.gameObject.SetActive(!hasEnding);
+        prompt.text = hasEnding ? "Click to continue" : $"Click to start Day {nextDay}";
         prompt.gameObject.SetActive(false);
         CanContinue = false;
         continueAt = Time.unscaledTime + ContinueDelaySeconds;

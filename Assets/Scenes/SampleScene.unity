@@ -9871,8 +9871,8 @@ MonoBehaviour:
   keysInDrawerLine: Why would I put it in a drawer?
   keysMissingLine: I couldn't find my keys.
   pointsPerRoomSearched: 50
-  hiddenKeysBonus: 100
-  drawerKeysBonus: 100
+  hiddenKeysBonus: 500
+  drawerKeysBonus: 250
   messReactions:
   - aboveScore: 200
     bonus: 100

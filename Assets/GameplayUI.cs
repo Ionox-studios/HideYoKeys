@@ -47,6 +47,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
 
     public int Day { get; private set; } = 1;
     public long GameScore { get; private set; } = 2;
+    private bool HasScoreEnding => GameScore <= 0 || GameScore >= InsanityParanoia;
 
     private CanvasGroup overlay;
     private DayReset dayReset;
@@ -172,6 +173,16 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
             if (!morningRecap.CanContinue)
                 return;
 
+            if (HasScoreEnding)
+            {
+                morningRecap.Hide();
+                if (GameScore <= 0)
+                    ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
+                else
+                    ShowInsanityEnding();
+                return;
+            }
+
             dayReset.ReturnMovedItems();
             Day++;
         }
@@ -204,7 +215,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
         ShowOverlay(string.Empty);
         TMP_FontAsset hisFont = intro != null && intro.HisFace != null ? intro.HisFace : overlayText.font;
         TMP_FontAsset herFont = intro != null && intro.HerFace != null ? intro.HerFace : overlayText.font;
-        morningRecap.Show(overlayText.font, hisFont, herFont, Day, GameScore);
+        morningRecap.Show(overlayText.font, hisFont, herFont, Day, GameScore, HasScoreEnding);
         nightClock.PlayMusic(searchMusic, loop: true);
     }
 
@@ -337,18 +348,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
 
         SceneScore.RefreshItems();
         GameScore += morningRecap.Record(Day, nightClock.WokeFromSound);
-        if (GameScore <= 0)
-        {
-            ShowPolaroidEnding(scoreFailEnding, scoreFailMusic);
-        }
-        else if (GameScore >= InsanityParanoia)
-        {
-            ShowInsanityEnding();
-        }
-        else
-        {
-            phase = DayPhase.Morning;
-            ShowMorningRecap();
-        }
+        phase = DayPhase.Morning;
+        ShowMorningRecap();
     }
 }
