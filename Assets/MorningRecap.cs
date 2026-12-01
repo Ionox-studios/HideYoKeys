@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -100,7 +101,8 @@ public class MorningRecap : MonoBehaviour
         sleepResult = wokeFromSound ? wokeLine : sleptLine;
         Physics.SyncTransforms();
         HashSet<DragAndDropEvents> storedItems = SceneScore.CollectStoredItems();
-        ScoreZone foundRoom = GetKeysRoom(out bool inDrawer);
+        ScoreZone foundRoom = GetKeysRoom(out Component keyContainer);
+        bool inDrawer = keyContainer is DrawerContents;
         int startIndex = Mathf.Max(0, GetRoomIndex(startingRoom));
         int foundIndex = GetRoomIndex(foundRoom);
 
@@ -156,9 +158,12 @@ public class MorningRecap : MonoBehaviour
                 viewpoint = foundRoom.VisibilityViewpoint;
             bool inside = SceneScore.IsStored(keys, storedItems) || keys.CheckHidden(searchCamera, viewpoint);
             keyResult = inDrawer ? keysInDrawerLine : inside ? keysInsideLine : keysOutLine;
+            if (keyContainer != null)
+                keyResult += $" What was it doing in the {GetContainerName(keyContainer)}?";
             keyBonus = inside ? hiddenKeysBonus : 0;
             drawerBonus = inDrawer ? drawerKeysBonus : 0;
         }
+        keyResult += $" (+{keyBonus + drawerBonus:N0} pts)";
         int score = NightScore;
         finalReaction = GetScoreReaction(score)?.line;
         var (minimum, maximum) = GetScoreThresholds(day);
@@ -250,9 +255,17 @@ public class MorningRecap : MonoBehaviour
         prompt.gameObject.SetActive(true);
     }
 
-    private ScoreZone GetKeysRoom(out bool inDrawer)
+    private static string GetContainerName(Component container)
     {
-        inDrawer = false;
+        string name = Regex.Replace(container.name, @"(?:\.\d+|\s*\(\d+\)|\(Clone\))+$", "").Trim();
+        if (name == "drawerOpened" || name == "drawerClosed")
+            return "drawer";
+        return Regex.Replace(name.Replace('_', ' '), @"(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
+    }
+
+    private ScoreZone GetKeysRoom(out Component keyContainer)
+    {
+        keyContainer = null;
         if (keys == null || !keys.gameObject.activeInHierarchy)
             return null;
 
@@ -261,11 +274,20 @@ public class MorningRecap : MonoBehaviour
         {
             foreach (DrawerContents drawer in FindObjectsByType<DrawerContents>())
             {
-                if (drawer.gameObject.scene == keys.gameObject.scene
+                if (drawer.isActiveAndEnabled && drawer.gameObject.scene == keys.gameObject.scene
                     && drawer.TryGetInteriorPosition(drag, position, out Vector3 interiorPosition))
                 {
-                    inDrawer = true;
+                    keyContainer = drawer;
                     return ScoreZone.FindRoom(interiorPosition) ?? keys.CurrentRoom;
+                }
+            }
+            foreach (ContainerContents container in FindObjectsByType<ContainerContents>())
+            {
+                if (container.isActiveAndEnabled && container.gameObject.scene == keys.gameObject.scene
+                    && container.ContainsItem(drag, position))
+                {
+                    keyContainer = container;
+                    break;
                 }
             }
         }

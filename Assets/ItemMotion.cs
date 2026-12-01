@@ -8,8 +8,7 @@ public class ItemMotion : MonoBehaviour
     private const string InvisibleBoundaryTag = "InvisibleBoundary";
     private const string BoundaryFeedbackTag = "BoundaryFeedback";
     private const float RoomEntryClearance = 0.05f;
-    private const float RoomEntryViewportStep = 0.1f;
-    private const int RoomEntrySearchRings = 3;
+    private const float RoomEntryLiftStep = 0.5f;
 
     // controls movement of this one item
     [Header("Camera stuff")]
@@ -222,58 +221,42 @@ public class ItemMotion : MonoBehaviour
             Destroy(grabBody.gameObject);
         }
     }
-    internal bool TryCarryToRoom(Camera camera, Vector3 cameraDelta)
+    internal bool TryCarryToRoom(ScoreZone room)
     {
         if (!IsHeld) return false;
 
         Physics.SyncTransforms();
         Vector3 grabPoint = PhysicalGrabWorldPosition;
-        Bounds bounds = new Bounds(grabPoint, Vector3.zero);
+        Bounds bounds = new Bounds(rb.position, Vector3.zero);
+        bool hasShape = false;
         foreach (Collider shape in GetComponentsInChildren<Collider>())
         {
-            if (shape.enabled && !shape.isTrigger && shape.attachedRigidbody == rb)
-                bounds.Encapsulate(shape.bounds);
+            if (!shape.enabled || shape.isTrigger || shape.attachedRigidbody != rb)
+                continue;
+
+            if (hasShape) bounds.Encapsulate(shape.bounds);
+            else bounds = shape.bounds;
+            hasShape = true;
         }
 
-        // Use the item's full bounds so the clicked point cannot fit through a
-        // gap that's too small for the item itself.
         PhysicsScene physicsScene = gameObject.scene.GetPhysicsScene();
         Collider[] hits = new Collider[16];
-        float liftStep = Mathf.Max(0.5f, bounds.extents.y);
+        Vector3 center = room.Center;
         for (int lift = 0; lift <= 2; lift++)
         {
-            Vector3 planePoint = grabPoint + Vector3.up * (RoomEntryClearance + lift * liftStep);
-            Plane plane = new Plane(Vector3.up, planePoint);
-            for (int ring = 0; ring <= RoomEntrySearchRings; ring++)
-            {
-                for (int y = -ring; y <= ring; y++)
-                {
-                    for (int x = -ring; x <= ring; x++)
-                    {
-                        if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) != ring)
-                            continue;
+            Vector3 destination = center + Vector3.up * (lift * RoomEntryLiftStep);
+            if (!room.Contains(destination + Vector3.up * bounds.extents.y)
+                || !IsRoomEntryClear(physicsScene, destination, bounds.extents, ref hits))
+                continue;
 
-                        Ray ray = camera.ViewportPointToRay(new Vector3(
-                            0.5f + x * RoomEntryViewportStep, 0.5f + y * RoomEntryViewportStep));
-                        if (!plane.Raycast(ray, out float distance))
-                            continue;
-
-                        // The camera hasn't moved yet, so translate its projected
-                        // point by the same offset as the destination viewpoint.
-                        Vector3 destination = ray.GetPoint(distance) + cameraDelta;
-                        Vector3 delta = destination - grabPoint;
-                        if (!IsRoomEntryClear(physicsScene, bounds.center + delta, bounds.extents, ref hits))
-                            continue;
-
-                        rb.position += delta;
-                        rb.linearVelocity = Vector3.zero;
-                        rb.angularVelocity = Vector3.zero;
-                        grabTarget = destination;
-                        grabBody.position = destination;
-                        return true;
-                    }
-                }
-            }
+            // Place the whole item, then move its existing grip by the same translation.
+            Vector3 delta = destination - bounds.center;
+            rb.position += delta;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            grabTarget = grabPoint + delta;
+            grabBody.position = grabTarget;
+            return true;
         }
 
         return false;

@@ -258,7 +258,7 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         }
     }
 
-    internal bool TryCarryToRoom(Camera camera, Vector3 delta) => itemMotion.TryCarryToRoom(camera, delta);
+    internal bool TryCarryToRoom(ScoreZone room) => itemMotion.TryCarryToRoom(room);
 
     internal void OnRoomChanged(Camera newCamera)
     {

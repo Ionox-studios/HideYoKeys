@@ -105,6 +105,17 @@ public sealed class ContainerContents : MonoBehaviour
 
     internal bool IsStoring(DragAndDropEvents item) => contents.ContainsKey(item);
 
+    internal bool ContainsItem(DragAndDropEvents item, Vector3 position)
+    {
+        if (isClosed)
+            return IsStoring(item);
+
+        Bounds interior = Interior;
+        return interior.size.x > 0f && interior.size.y > 0f && interior.size.z > 0f
+            && !transform.IsChildOf(item.transform)
+            && ContainsPosition(interior, transform.InverseTransformPoint(position));
+    }
+
     internal void CollectStoredItems(HashSet<DragAndDropEvents> items)
     {
         if (isClosed && isActiveAndEnabled)

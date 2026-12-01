@@ -129,12 +129,16 @@ public class RoomTransitions : MonoBehaviour
         else if (index < 0 || index >= rooms.Length) return;
         if (index == CurrentRoom) return;
 
-        Vector3 destination = rooms[index].cameraPosition.position;
-        Vector3 delta = destination - viewCamera.transform.position;
+        Transform viewpoint = rooms[index].cameraPosition;
         DragAndDropEvents held = DragAndDropEvents.ActiveDrag;
-        if (held != null && !held.TryCarryToRoom(viewCamera, delta)) return;
+        if (held != null)
+        {
+            ScoreZone room = ScoreZone.ActiveZones.Find(zone =>
+                zone.zoneType == ScoreZone.ZoneType.Room && zone.VisibilityViewpoint == viewpoint);
+            if (room == null || !held.TryCarryToRoom(room)) return;
+        }
 
-        viewCamera.transform.position = destination;
+        viewCamera.transform.position = viewpoint.position;
         CurrentRoom = index;
 
         if (held != null) held.OnRoomChanged(viewCamera);
