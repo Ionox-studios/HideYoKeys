@@ -5,10 +5,16 @@ using UnityEngine.EventSystems;
 public class ClickToOpen : MonoBehaviour, IPointerClickHandler
 {
     private Openable openable;
+    private OpenVisuals visuals;
+
+    internal GameObject HoverVisual => openable.HasOpeningPower && visuals != null
+        ? visuals.GetVisual(openable.IsOpen)
+        : null;
 
     private void Awake()
     {
         openable = GetComponent<Openable>();
+        visuals = GetComponent<OpenVisuals>();
     }
 
     public void OnPointerClick(PointerEventData eventData)

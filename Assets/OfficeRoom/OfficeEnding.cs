@@ -74,6 +74,10 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
         note.SetStoryMessage(DoorMessage);
     }
 
+    internal GameObject DoorHoverVisual => nightClock.IsPlayingNight && (officeDoorOpen || keyItemPhotos.HasDiscovered(herKeys))
+        ? officeDoor.GetVisual(officeDoorOpen)
+        : null;
+
     internal void ClickOfficeDoor()
     {
         if (!nightClock.IsPlayingNight)

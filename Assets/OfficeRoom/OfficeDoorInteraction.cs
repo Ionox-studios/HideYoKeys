@@ -5,6 +5,8 @@ public class OfficeDoorInteraction : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private OfficeEnding officeEnding;
 
+    internal GameObject HoverVisual => officeEnding.DoorHoverVisual;
+
     public void OnPointerClick(PointerEventData eventData)
     {
         if (eventData.button == PointerEventData.InputButton.Left)

@@ -10,6 +10,7 @@ public class Openable : MonoBehaviour
     private UnityEvent<bool> onOpenChanged = new UnityEvent<bool>();
 
     public bool IsOpen => isOpen;
+    internal bool HasOpeningPower => OpenablePowers.Active?.CanOpen(TryGetComponent<DrawerContents>(out _)) ?? true;
 
     private void Start()
     {
@@ -25,8 +26,7 @@ public class Openable : MonoBehaviour
         bool isPlaying = Application.IsPlaying(this);
         if (value && isPlaying)
         {
-            OpenablePowers powers = OpenablePowers.Active;
-            if (powers != null && !powers.CanOpen(TryGetComponent<DrawerContents>(out _)))
+            if (!HasOpeningPower)
                 return;
             if (PlayerEnergy.Active?.TrySpendForOpening() == false)
                 return;

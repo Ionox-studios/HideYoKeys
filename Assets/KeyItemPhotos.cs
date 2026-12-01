@@ -43,6 +43,7 @@ public sealed class KeyItemPhotos : MonoBehaviour
     private void OnDisable() => DragAndDropEvents.ItemGrabbed -= Reveal;
 
     internal bool IsKeyItem(GameObject item) => FindKeyItem(item) != null;
+    internal bool HasDiscovered(GameObject item) => discoveredItems.Contains(item);
 
     private KeyItem FindKeyItem(GameObject item)
     {

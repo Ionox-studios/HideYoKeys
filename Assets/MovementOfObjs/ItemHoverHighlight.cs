@@ -9,23 +9,29 @@ using UnityEngine.InputSystem.UI;
 public class ItemHoverHighlight : MonoBehaviour
 {
     private const float HoverClickCooldown = 0.2f;
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
 
     [SerializeField, ColorUsage(false)]
     private Color hoverTint = new Color(1f, 0.85f, 0.55f);
     [SerializeField] private AudioClip hoverClick;
 
     private readonly List<(SpriteRenderer sprite, Color originalColor)> tintedSprites = new();
+    private readonly List<(MeshRenderer renderer, int materialIndex, MaterialPropertyBlock original)> tintedMeshes = new();
     private EventSystem eventSystem;
     private InputSystemUIInputModule inputModule;
     private AudioSource hoverAudio;
+    private MaterialPropertyBlock hoverProperties;
     private GameObject hoveredItem;
     private GameObject highlightedItem;
+    private bool highlightedOpenable;
     private float nextHoverClickTime;
 
     private void Awake()
     {
         eventSystem = GetComponent<EventSystem>();
         inputModule = GetComponent<InputSystemUIInputModule>();
+        hoverProperties = new MaterialPropertyBlock();
 
         if (hoverClick != null)
         {
@@ -39,21 +45,10 @@ public class ItemHoverHighlight : MonoBehaviour
     {
         GameObject hit = GetHoverHit();
         GameObject draggable = GetDraggableItem(hit);
-        SetHighlightedItem(draggable);
+        GameObject clickTarget = GetHoverClickTarget(hit, out GameObject openableVisual);
+        SetHighlightedItem(openableVisual != null ? openableVisual : draggable, openableVisual != null);
 
-        GameObject target = draggable;
-        if (target == null && hit != null)
-        {
-            GameObject clickTarget = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
-            if (clickTarget != null &&
-                (clickTarget.TryGetComponent(out ClickToOpen clickToOpen) && clickToOpen.isActiveAndEnabled
-                 || clickTarget.TryGetComponent(out OfficeDoorInteraction officeDoor) && officeDoor.isActiveAndEnabled
-                 || clickTarget.TryGetComponent(out ClickToShowNote noteTarget) && noteTarget.isActiveAndEnabled))
-            {
-                target = clickTarget;
-            }
-        }
-
+        GameObject target = draggable != null ? draggable : clickTarget;
         if (ReferenceEquals(hoveredItem, target)) return;
         hoveredItem = target;
 
@@ -94,27 +89,93 @@ public class ItemHoverHighlight : MonoBehaviour
         return target;
     }
 
-    private void SetHighlightedItem(GameObject target)
+    private static GameObject GetHoverClickTarget(GameObject hit, out GameObject openableVisual)
     {
-        if (ReferenceEquals(highlightedItem, target)) return;
+        openableVisual = null;
+        if (hit == null) return null;
+
+        GameObject target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
+        if (target == null) return null;
+
+        if (target.TryGetComponent(out ClickToOpen clickToOpen) && clickToOpen.isActiveAndEnabled)
+            openableVisual = clickToOpen.HoverVisual;
+        else if (target.TryGetComponent(out OfficeDoorInteraction officeDoor) && officeDoor.isActiveAndEnabled)
+            openableVisual = officeDoor.HoverVisual;
+        else if (!target.TryGetComponent(out ClickToShowNote noteTarget) || !noteTarget.isActiveAndEnabled)
+            return null;
+
+        return target;
+    }
+
+    private void SetHighlightedItem(GameObject target, bool isOpenable = false)
+    {
+        if (ReferenceEquals(highlightedItem, target) && highlightedOpenable == isOpenable) return;
 
         foreach (var (sprite, originalColor) in tintedSprites)
         {
             if (sprite != null) sprite.color = originalColor;
         }
         tintedSprites.Clear();
+
+        foreach (var (renderer, materialIndex, original) in tintedMeshes)
+        {
+            if (renderer != null) renderer.SetPropertyBlock(original, materialIndex);
+        }
+        tintedMeshes.Clear();
         highlightedItem = target;
+        highlightedOpenable = isOpenable;
 
         if (target == null) return;
 
-        foreach (SpriteRenderer sprite in target.GetComponentsInChildren<SpriteRenderer>(true))
+        foreach (SpriteRenderer sprite in target.GetComponentsInChildren<SpriteRenderer>(!isOpenable))
         {
             Color originalColor = sprite.color;
             tintedSprites.Add((sprite, originalColor));
-            sprite.color = new Color(originalColor.r * hoverTint.r, originalColor.g * hoverTint.g,
-                originalColor.b * hoverTint.b, originalColor.a);
+            sprite.color = Tint(originalColor);
+        }
+
+        if (isOpenable)
+            TintMeshes(target);
+    }
+
+    private void TintMeshes(GameObject target)
+    {
+        foreach (MeshRenderer renderer in target.GetComponentsInChildren<MeshRenderer>())
+        {
+            Material[] materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                Material material = materials[i];
+                if (material == null) continue;
+
+                int colorId = material.HasProperty(BaseColorId) ? BaseColorId : ColorId;
+                if (!material.HasProperty(colorId)) continue;
+
+                renderer.GetPropertyBlock(hoverProperties, i);
+                MaterialPropertyBlock original = null;
+                if (hoverProperties.isEmpty)
+                {
+                    // Use the renderer-wide properties when this material has no override.
+                    renderer.GetPropertyBlock(hoverProperties);
+                }
+                else
+                {
+                    original = new MaterialPropertyBlock();
+                    renderer.GetPropertyBlock(original, i);
+                }
+
+                Color color = hoverProperties.HasColor(colorId)
+                    ? hoverProperties.GetColor(colorId)
+                    : material.GetColor(colorId);
+                hoverProperties.SetColor(colorId, Tint(color));
+                renderer.SetPropertyBlock(hoverProperties, i);
+                tintedMeshes.Add((renderer, i, original));
+            }
         }
     }
+
+    private Color Tint(Color color) => new Color(color.r * hoverTint.r, color.g * hoverTint.g,
+        color.b * hoverTint.b, color.a);
 
     private void OnDisable()
     {

@@ -6,6 +6,8 @@ public class OpenVisuals : MonoBehaviour
     [SerializeField] private GameObject closedVisual;
     [SerializeField] private GameObject openVisual;
 
+    internal GameObject GetVisual(bool isOpen) => isOpen ? openVisual : closedVisual;
+
     public void Apply(bool isOpen)
     {
         closedVisual.SetActive(!isOpen);
