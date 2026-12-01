@@ -12,6 +12,8 @@ public sealed class ContainerContents : MonoBehaviour
 
     private const float HexagonEndWidth = 0.478f;
 
+    [Tooltip("Optional mesh whose local space and bounds define the storage interior.")]
+    [SerializeField] private MeshFilter interiorMesh;
     [SerializeField] private Vector3 interiorCenter;
     [Tooltip("Local size of the storage space. Leave at zero to use this object's mesh bounds.")]
     [SerializeField] private Vector3 interiorSize;
@@ -30,13 +32,18 @@ public sealed class ContainerContents : MonoBehaviour
     private bool initialized;
     private bool isClosed;
 
+    private Transform InteriorTransform => interiorMesh != null ? interiorMesh.transform : transform;
+
     private Bounds Interior
     {
         get
         {
-            if (interiorSize == Vector3.zero && TryGetComponent(out MeshFilter filter)
-                && filter.sharedMesh != null)
-                return filter.sharedMesh.bounds;
+            if (interiorSize == Vector3.zero)
+            {
+                MeshFilter filter = interiorMesh != null ? interiorMesh : GetComponent<MeshFilter>();
+                if (filter != null && filter.sharedMesh != null)
+                    return filter.sharedMesh.bounds;
+            }
 
             return new Bounds(interiorCenter, interiorSize);
         }
@@ -75,15 +82,15 @@ public sealed class ContainerContents : MonoBehaviour
             return;
 
         Physics.SyncTransforms();
-        Vector3 scale = transform.lossyScale;
+        Vector3 scale = InteriorTransform.lossyScale;
         Vector3 halfSize = Vector3.Scale(interior.extents,
             new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
-        Vector3 center = transform.TransformPoint(interior.center);
+        Vector3 center = InteriorTransform.TransformPoint(interior.center);
         PhysicsScene physicsScene = gameObject.scene.GetPhysicsScene();
         int count;
         while (true)
         {
-            count = physicsScene.OverlapBox(center, halfSize, hits, transform.rotation,
+            count = physicsScene.OverlapBox(center, halfSize, hits, InteriorTransform.rotation,
                 Physics.AllLayers, QueryTriggerInteraction.Collide);
             if (count < hits.Length)
                 break;
@@ -113,7 +120,7 @@ public sealed class ContainerContents : MonoBehaviour
         Bounds interior = Interior;
         return interior.size.x > 0f && interior.size.y > 0f && interior.size.z > 0f
             && !transform.IsChildOf(item.transform)
-            && ContainsPosition(interior, transform.InverseTransformPoint(position));
+            && ContainsPosition(interior, InteriorTransform.InverseTransformPoint(position));
     }
 
     internal void CollectStoredItems(HashSet<DragAndDropEvents> items)
@@ -130,7 +137,7 @@ public sealed class ContainerContents : MonoBehaviour
     private bool TryStore(DragAndDropEvents item, Vector3 position, Bounds interior)
     {
         if (transform.IsChildOf(item.transform) || contents.ContainsKey(item)
-            || !ContainsPosition(interior, transform.InverseTransformPoint(position)))
+            || !ContainsPosition(interior, InteriorTransform.InverseTransformPoint(position)))
             return false;
 
         var colliders = new List<Collider>();
@@ -221,7 +228,7 @@ public sealed class ContainerContents : MonoBehaviour
     public void DrawCaptureOutline()
     {
         Bounds interior = Interior;
-        using var scope = new Handles.DrawingScope(Color.cyan, transform.localToWorldMatrix);
+        using var scope = new Handles.DrawingScope(Color.cyan, InteriorTransform.localToWorldMatrix);
         if (interiorShape == InteriorShape.TaperedHexagon)
         {
             for (int i = 0; i < HexagonCorners.Length; i++)

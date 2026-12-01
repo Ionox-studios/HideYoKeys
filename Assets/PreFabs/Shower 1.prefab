@@ -351,6 +351,7 @@ GameObject:
   - component: {fileID: 2906934833273370712}
   - component: {fileID: 9083656699495590589}
   - component: {fileID: 559941867622747569}
+  - component: {fileID: 559941867622747570}
   m_Layer: 0
   m_Name: Shower 1
   m_TagString: Untagged
@@ -806,3 +807,20 @@ MonoBehaviour:
   onOpenChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &559941867622747570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2946166402760310456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorMesh: {fileID: 1935096758067283615}
+  interiorCenter: {x: 0, y: 0, z: 0}
+  interiorSize: {x: 0, y: 0, z: 0}
+  interiorShape: 0
+  hexagonBottomScale: 1

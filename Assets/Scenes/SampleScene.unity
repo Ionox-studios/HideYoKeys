@@ -2869,6 +2869,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7085019219336179344, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
       insertIndex: -1
       addedObject: {fileID: 133366858}
+    - targetCorrespondingSourceObject: {fileID: 7085019219336179344, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 133366859}
   m_SourcePrefab: {fileID: 100100000, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
 --- !u!4 &133366856 stripped
 Transform:
@@ -2880,6 +2883,23 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 7085019219336179344, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
   m_PrefabInstance: {fileID: 133366855}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &133366859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 133366857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorMesh: {fileID: 3760618520364575029}
+  interiorCenter: {x: 0, y: 0, z: 0}
+  interiorSize: {x: 0, y: 0, z: 0}
+  interiorShape: 0
+  hexagonBottomScale: 1
 --- !u!64 &133366858
 MeshCollider:
   m_ObjectHideFlags: 0
