@@ -157,9 +157,15 @@ public class MorningRecap : MonoBehaviour
             if (viewpoint == null)
                 viewpoint = foundRoom.VisibilityViewpoint;
             bool inside = SceneScore.IsStored(keys, storedItems) || keys.CheckHidden(searchCamera, viewpoint);
-            keyResult = inDrawer ? keysInDrawerLine : inside ? keysInsideLine : keysOutLine;
             if (keyContainer != null)
-                keyResult += $" What was it doing in the {GetContainerName(keyContainer)}?";
+            {
+                string question = $"What was it doing in the {GetContainerName(keyContainer)}?";
+                keyResult = inDrawer ? $"{keysInDrawerLine} {question}" : question;
+            }
+            else
+            {
+                keyResult = inside ? keysInsideLine : keysOutLine;
+            }
             keyBonus = inside ? hiddenKeysBonus : 0;
             drawerBonus = inDrawer ? drawerKeysBonus : 0;
         }
