@@ -443,6 +443,7 @@ GameObject:
   - component: {fileID: 2774524240520090662}
   - component: {fileID: 882203206258663554}
   - component: {fileID: 8526938440482535325}
+  - component: {fileID: 1522176583317328814}
   m_Layer: 0
   m_Name: shower_Opened
   m_TagString: Untagged
@@ -688,6 +689,7 @@ GameObject:
   - component: {fileID: 7407068070836009261}
   - component: {fileID: 4469158180084219755}
   - component: {fileID: 1697374642770596595}
+  - component: {fileID: 1522176583317328815}
   m_Layer: 0
   m_Name: shower_Closed
   m_TagString: Untagged
@@ -824,3 +826,33 @@ MonoBehaviour:
   interiorSize: {x: 0, y: 0, z: 0}
   interiorShape: 0
   hexagonBottomScale: 1
+--- !u!114 &1522176583317328814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4240541977706633100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e2803c40464adb937f74ba358c658d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HoverMeshTargets
+  renderers:
+  - {fileID: 6626769269951325808}
+  - {fileID: 9060192453637368578}
+--- !u!114 &1522176583317328815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8143705239485923739}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e2803c40464adb937f74ba358c658d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HoverMeshTargets
+  renderers:
+  - {fileID: 7446620689530073809}
+  - {fileID: 1750821492768536550}

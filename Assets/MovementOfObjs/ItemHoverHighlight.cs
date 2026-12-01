@@ -140,8 +140,15 @@ public class ItemHoverHighlight : MonoBehaviour
 
     private void TintMeshes(GameObject target)
     {
-        foreach (MeshRenderer renderer in target.GetComponentsInChildren<MeshRenderer>())
+        MeshRenderer[] renderers = target.TryGetComponent(out HoverMeshTargets meshTargets)
+            ? meshTargets.Renderers
+            : target.GetComponentsInChildren<MeshRenderer>();
+        if (renderers == null) return;
+
+        foreach (MeshRenderer renderer in renderers)
         {
+            if (renderer == null || !renderer.gameObject.activeInHierarchy) continue;
+
             Material[] materials = renderer.sharedMaterials;
             for (int i = 0; i < materials.Length; i++)
             {
