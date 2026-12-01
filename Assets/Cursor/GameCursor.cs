@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class GameCursor : MonoBehaviour
 {
     [SerializeField] private Texture2D texture;
+    [SerializeField] private Texture2D liftTexture;
     [SerializeField] private Vector2 hotspot = new Vector2(2f, 0f);
 
     private int releaseFrame = -1;
@@ -56,8 +57,12 @@ public class GameCursor : MonoBehaviour
             position = Mouse.current.position.ReadValue();
         }
 
+        Texture2D cursorTexture = texture;
+        if (liftTexture != null && DragAndDropEvents.ActiveDrag != null && DragAndDropEvents.ShiftHeld())
+            cursorTexture = liftTexture;
+
         GUI.depth = -100;
         GUI.DrawTexture(new Rect(position.x - hotspot.x, Screen.height - position.y - hotspot.y,
-            texture.width, texture.height), texture);
+            cursorTexture.width, cursorTexture.height), cursorTexture);
     }
 }

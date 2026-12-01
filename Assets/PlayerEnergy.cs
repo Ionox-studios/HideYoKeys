@@ -8,7 +8,6 @@ public class PlayerEnergy : MonoBehaviour
     [Min(1f)] public float maxEnergy = 100f;
     [Min(0f)] public float openingCost = 10f;
     [Min(0f)] public float holdDrainPerSecond = 15f;
-    [Min(0f)] public float roomSwapCost = 10f;
     [Min(0f)] public float recoveryPerSecond = 12f;
     [Range(0f, 1f)] public float minimumActionFraction = 0.1f;
 
@@ -62,11 +61,6 @@ public class PlayerEnergy : MonoBehaviour
 
         Spend(openingCost);
         return true;
-    }
-
-    public void SpendForRoomSwap()
-    {
-        Spend(roomSwapCost);
     }
 
     public void UnlockStronger()

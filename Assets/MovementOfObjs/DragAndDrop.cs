@@ -36,9 +36,9 @@ public class DragAndDropEvents : MonoBehaviour, IPointerDownHandler, IDragHandle
         cam = Camera.main;
     }
 
-    private bool ShiftHeld()
+    internal static bool ShiftHeld()
     {
-        return Keyboard.current.shiftKey.isPressed;
+        return Keyboard.current?.shiftKey.isPressed == true;
     }
 
     public void OnPointerDown(PointerEventData eventData)

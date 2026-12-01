@@ -139,7 +139,5 @@ public class RoomTransitions : MonoBehaviour
 
         if (held != null) held.OnRoomChanged(viewCamera);
         Physics.SyncTransforms();
-
-        if (held != null) PlayerEnergy.Active?.SpendForRoomSwap();
     }
 }
