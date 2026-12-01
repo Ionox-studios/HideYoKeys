@@ -9585,6 +9585,7 @@ GameObject:
   - component: {fileID: 534007074}
   - component: {fileID: 534007076}
   - component: {fileID: 534007075}
+  - component: {fileID: 534007077}
   m_Layer: 0
   m_Name: door_Opened
   m_TagString: Untagged
@@ -9663,6 +9664,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 534007073}
+  m_Mesh: {fileID: 1862375796775256295, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!64 &534007077
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534007073}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 1862375796775256295, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
 --- !u!1 &537550538
 GameObject:
@@ -28468,7 +28491,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1475546343
 Transform:
   m_ObjectHideFlags: 0
@@ -28519,6 +28542,7 @@ GameObject:
   - component: {fileID: 1479095061}
   - component: {fileID: 1479095063}
   - component: {fileID: 1479095062}
+  - component: {fileID: 1479095064}
   m_Layer: 0
   m_Name: doorOpened
   m_TagString: Untagged
@@ -28597,6 +28621,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1479095060}
+  m_Mesh: {fileID: 5779197439840542771, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!64 &1479095064
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479095060}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 5779197439840542771, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
 --- !u!1 &1488773087
 GameObject:
@@ -40645,7 +40691,7 @@ GameObject:
   - component: {fileID: 2147400202}
   - component: {fileID: 2147400500}
   m_Layer: 5
-  m_Name: Paranoia Meter
+  m_Name: Cacophony Meter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40731,7 +40777,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e508cae69d044cfc94517cf4327bdcd4, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8d023d88f1504ce6bdc27b6da1ef7b03, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -45882,7 +45928,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!33 &266460557465425683
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -46050,13 +46096,14 @@ GameObject:
   - component: {fileID: 9163079215488673936}
   - component: {fileID: 7807714225199625215}
   - component: {fileID: 356749439649418780}
+  - component: {fileID: 9163079215488673937}
   m_Layer: 0
   m_Name: doorClosed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!23 &486593064028040085
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -46133,6 +46180,10 @@ GameObject:
   - component: {fileID: 1969917521215066278}
   - component: {fileID: 2817583792902608449}
   - component: {fileID: 7740782614722662021}
+  - component: {fileID: 7740782614722662025}
+  - component: {fileID: 7740782614722662024}
+  - component: {fileID: 7740782614722662023}
+  - component: {fileID: 7740782614722662022}
   m_Layer: 0
   m_Name: kitchenMicrowave
   m_TagString: Untagged
@@ -46601,7 +46652,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &851795515973965384
 Transform:
   m_ObjectHideFlags: 0
@@ -47427,6 +47478,10 @@ GameObject:
   - component: {fileID: 9110986569096450211}
   - component: {fileID: 6016099944964083641}
   - component: {fileID: 9110986569096450212}
+  - component: {fileID: 9110986569096450216}
+  - component: {fileID: 9110986569096450215}
+  - component: {fileID: 9110986569096450214}
+  - component: {fileID: 9110986569096450213}
   m_Layer: 0
   m_Name: kitchenStove
   m_TagString: Untagged
@@ -47605,6 +47660,10 @@ GameObject:
   - component: {fileID: 7931075475825995419}
   - component: {fileID: 1286155564855574810}
   - component: {fileID: 7931075475825995420}
+  - component: {fileID: 7931075475825995424}
+  - component: {fileID: 7931075475825995423}
+  - component: {fileID: 7931075475825995422}
+  - component: {fileID: 7931075475825995421}
   m_Layer: 0
   m_Name: washer
   m_TagString: Untagged
@@ -48637,6 +48696,10 @@ GameObject:
   - component: {fileID: 6717775817685152427}
   - component: {fileID: 2073299463583066704}
   - component: {fileID: 8351671663048826815}
+  - component: {fileID: 8351671663048826819}
+  - component: {fileID: 8351671663048826818}
+  - component: {fileID: 8351671663048826817}
+  - component: {fileID: 8351671663048826816}
   m_Layer: 0
   m_Name: kitchenCabinetUpper
   m_TagString: Untagged
@@ -48810,6 +48873,10 @@ GameObject:
   - component: {fileID: 129511565324124826}
   - component: {fileID: 387569504538040676}
   - component: {fileID: 6918306402278269199}
+  - component: {fileID: 6918306402278269203}
+  - component: {fileID: 6918306402278269202}
+  - component: {fileID: 6918306402278269201}
+  - component: {fileID: 6918306402278269200}
   m_Layer: 0
   m_Name: kitchenSink
   m_TagString: Untagged
@@ -49493,6 +49560,10 @@ GameObject:
   - component: {fileID: 7395428054554010110}
   - component: {fileID: 7018799813669136118}
   - component: {fileID: 7395428054554010111}
+  - component: {fileID: 7395428054554010115}
+  - component: {fileID: 7395428054554010114}
+  - component: {fileID: 7395428054554010113}
+  - component: {fileID: 7395428054554010112}
   m_Layer: 0
   m_Name: kitchenCabinetUpper.001
   m_TagString: Untagged
@@ -50228,6 +50299,10 @@ GameObject:
   - component: {fileID: 590340739903964567}
   - component: {fileID: 4307140425487183878}
   - component: {fileID: 4307140425487183879}
+  - component: {fileID: 4307140425487183883}
+  - component: {fileID: 4307140425487183882}
+  - component: {fileID: 4307140425487183881}
+  - component: {fileID: 4307140425487183880}
   m_Layer: 0
   m_Name: kitchenCabinet
   m_TagString: Untagged
@@ -50262,6 +50337,10 @@ GameObject:
   - component: {fileID: 8803862265588697419}
   - component: {fileID: 5048082817087859233}
   - component: {fileID: 8803862265588697420}
+  - component: {fileID: 8803862265588697424}
+  - component: {fileID: 8803862265588697423}
+  - component: {fileID: 8803862265588697422}
+  - component: {fileID: 8803862265588697421}
   m_Layer: 0
   m_Name: kitchenCabinetDrawer
   m_TagString: Untagged
@@ -50430,7 +50509,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!1 &3743343592814870123
 GameObject:
   m_ObjectHideFlags: 0
@@ -51310,6 +51389,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7550246017845480964, guid: 0a339c2716fca9248b2844bfba89cee4, type: 3}
+--- !u!114 &4307140425487183880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3547032715825999400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.022499999, z: 0.022499999}
+  interiorSize: {x: 0.037, y: 0.026999999, z: 0.039}
+--- !u!114 &4307140425487183881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3547032715825999400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &4307140425487183882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3547032715825999400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 5084885509774957246}
+  openVisual: {fileID: 332341709}
+--- !u!114 &4307140425487183883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3547032715825999400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 4307140425487183882}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &4329535858944185292
 GameObject:
   m_ObjectHideFlags: 0
@@ -52254,7 +52401,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!33 &5098414079099378425
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -52890,13 +53037,14 @@ GameObject:
   - component: {fileID: 8462570151725573659}
   - component: {fileID: 3800070129618684701}
   - component: {fileID: 2060694029501271882}
+  - component: {fileID: 8462570151725573660}
   m_Layer: 0
   m_Name: door_closed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!1 &5722568583265735783
 GameObject:
   m_ObjectHideFlags: 0
@@ -54164,6 +54312,10 @@ GameObject:
   - component: {fileID: 6287870232356601145}
   - component: {fileID: 8710007314345261513}
   - component: {fileID: 8710007314345261514}
+  - component: {fileID: 8710007314345261518}
+  - component: {fileID: 8710007314345261517}
+  - component: {fileID: 8710007314345261516}
+  - component: {fileID: 8710007314345261515}
   m_Layer: 0
   m_Name: dryer
   m_TagString: Untagged
@@ -54514,6 +54666,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 8240650988795541290, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &6918306402278269200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2593642068763879273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.022499999, z: 0.022499999}
+  interiorSize: {x: 0.037, y: 0.026999999, z: 0.039}
+--- !u!114 &6918306402278269201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2593642068763879273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &6918306402278269202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2593642068763879273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 483224828617915043}
+  openVisual: {fileID: 1479095060}
+--- !u!114 &6918306402278269203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2593642068763879273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 6918306402278269202}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &6946376107928604073
 GameObject:
   m_ObjectHideFlags: 0
@@ -56183,7 +56403,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &7161576046211015452
 Transform:
   m_ObjectHideFlags: 0
@@ -57138,6 +57358,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 1244209487076544059, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &7395428054554010112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3088130507325394767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.019499999, z: 0.0105}
+  interiorSize: {x: 0.037, y: 0.033, z: 0.016999999}
+--- !u!114 &7395428054554010113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3088130507325394767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &7395428054554010114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3088130507325394767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 850959423321233396}
+  openVisual: {fileID: 453883998}
+--- !u!114 &7395428054554010115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3088130507325394767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7395428054554010114}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &7401869474767130432
 GameObject:
   m_ObjectHideFlags: 0
@@ -57409,6 +57697,10 @@ GameObject:
   - component: {fileID: 1869316414475068346}
   - component: {fileID: 4549119818446162996}
   - component: {fileID: 8618794615611633940}
+  - component: {fileID: 8618794615611633944}
+  - component: {fileID: 8618794615611633943}
+  - component: {fileID: 8618794615611633942}
+  - component: {fileID: 8618794615611633941}
   m_Layer: 0
   m_Name: kitchenCabinet.003
   m_TagString: Untagged
@@ -57503,7 +57795,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3345412242784671371, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3930373711061532873, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
       propertyPath: m_LocalPosition.y
@@ -57511,6 +57803,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5339373931279081008, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
       propertyPath: isOpen
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5702061589094434203, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6816376192847168662, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
@@ -57577,6 +57873,24 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8131400498001038206, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7697993493939674031}
+    - targetCorrespondingSourceObject: {fileID: 8131400498001038206, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7697993493939674030}
+    - targetCorrespondingSourceObject: {fileID: 8131400498001038206, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7697993493939674029}
+    - targetCorrespondingSourceObject: {fileID: 8131400498001038206, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7697993493939674028}
+    - targetCorrespondingSourceObject: {fileID: 3345412242784671371, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7697993493939674027}
+    - targetCorrespondingSourceObject: {fileID: 5702061589094434203, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7697993493939674026}
     - targetCorrespondingSourceObject: {fileID: 6109062737146671557, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1690771266}
@@ -57587,6 +57901,133 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2116692074}
   m_SourcePrefab: {fileID: 100100000, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+--- !u!1 &7697993493939674023 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5702061589094434203, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+  m_PrefabInstance: {fileID: 7697993493939674022}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7697993493939674024 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3345412242784671371, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+  m_PrefabInstance: {fileID: 7697993493939674022}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7697993493939674025 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8131400498001038206, guid: 0735b6d1a18a0a144a7e77552d02be85, type: 3}
+  m_PrefabInstance: {fileID: 7697993493939674022}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &7697993493939674026
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697993493939674023}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -9003972338082106059, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!64 &7697993493939674027
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697993493939674024}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -9003972338082106059, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &7697993493939674028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697993493939674025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.0185, z: 0.022499999}
+  interiorSize: {x: 0.037, y: 0.019000001, z: 0.039}
+--- !u!114 &7697993493939674029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697993493939674025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &7697993493939674030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697993493939674025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 7697993493939674024}
+  openVisual: {fileID: 7697993493939674023}
+--- !u!114 &7697993493939674031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697993493939674025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7697993493939674030}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!4 &7698317825854308709
 Transform:
   m_ObjectHideFlags: 0
@@ -57734,6 +58175,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7724472393993585006, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &7740782614722662022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530217963904660164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.012, y: 0.009, z: 0.0105}
+  interiorSize: {x: 0.018, y: 0.012, z: 0.019}
+--- !u!114 &7740782614722662023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530217963904660164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &7740782614722662024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530217963904660164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 5781921033395526031}
+  openVisual: {fileID: 182563342}
+--- !u!114 &7740782614722662025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530217963904660164}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7740782614722662024}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!4 &7760753551242332346
 Transform:
   m_ObjectHideFlags: 0
@@ -57761,6 +58270,10 @@ GameObject:
   - component: {fileID: 2000899009656822555}
   - component: {fileID: 8330148946795867685}
   - component: {fileID: 8330148946795867686}
+  - component: {fileID: 8330148946795867690}
+  - component: {fileID: 8330148946795867689}
+  - component: {fileID: 8330148946795867688}
+  - component: {fileID: 8330148946795867687}
   m_Layer: 0
   m_Name: kitchenCabinet
   m_TagString: Untagged
@@ -57780,6 +58293,10 @@ GameObject:
   - component: {fileID: 2433632046909329208}
   - component: {fileID: 3609848341570636270}
   - component: {fileID: 7779620352283865866}
+  - component: {fileID: 7779620352283865870}
+  - component: {fileID: 7779620352283865869}
+  - component: {fileID: 7779620352283865868}
+  - component: {fileID: 7779620352283865867}
   m_Layer: 0
   m_Name: bookcaseClosedDoors
   m_TagString: Untagged
@@ -57809,6 +58326,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 881232411662500714, guid: dd50cc1321834394185769c724dc21a1, type: 3}
+--- !u!114 &7779620352283865867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7779620352283865865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.02, y: 0.0425, z: 0.0125}
+  interiorSize: {x: 0.036, y: 0.079, z: 0.021}
+--- !u!114 &7779620352283865868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7779620352283865865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &7779620352283865869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7779620352283865865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 1475546342}
+  openVisual: {fileID: 716277033}
+--- !u!114 &7779620352283865870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7779620352283865865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7779620352283865869}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!33 &7807714225199625215
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -57967,6 +58552,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 5297322414914779740, guid: 0a339c2716fca9248b2844bfba89cee4, type: 3}
+--- !u!114 &7931075475825995421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602319376096723157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.0195, y: 0.0225, z: 0.0175}
+  interiorSize: {x: 0.025000002, y: 0.025, z: 0.029000001}
+--- !u!114 &7931075475825995422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602319376096723157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &7931075475825995423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602319376096723157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 1513243694975691809}
+  openVisual: {fileID: 1391399576}
+--- !u!114 &7931075475825995424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602319376096723157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7931075475825995423}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!4 &7955097408169937821
 Transform:
   m_ObjectHideFlags: 0
@@ -59113,6 +59766,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2268591647931027947, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &8330148946795867687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7769649197214733666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.022499999, z: 0.022499999}
+  interiorSize: {x: 0.037, y: 0.026999999, z: 0.039}
+--- !u!114 &8330148946795867688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7769649197214733666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &8330148946795867689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7769649197214733666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 3718609414394736249}
+  openVisual: {fileID: 202984619}
+--- !u!114 &8330148946795867690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7769649197214733666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8330148946795867689}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!4 &8347905763320169946
 Transform:
   m_ObjectHideFlags: 0
@@ -59171,6 +59892,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4618507556932245070, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &8351671663048826816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2408178631221898544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.019499999, z: 0.0105}
+  interiorSize: {x: 0.037, y: 0.033, z: 0.016999999}
+--- !u!114 &8351671663048826817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2408178631221898544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &8351671663048826818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2408178631221898544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 5616327295182288716}
+  openVisual: {fileID: 534007073}
+--- !u!114 &8351671663048826819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2408178631221898544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8351671663048826818}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!33 &8394587484412989163
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -59287,6 +60076,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8351671663048826814}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &8462570151725573660
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5616327295182288716}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1862375796775256295, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
 --- !u!1 &8474946936285567827
 GameObject:
   m_ObjectHideFlags: 0
@@ -59416,6 +60227,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 8162235359262872793, guid: 0a339c2716fca9248b2844bfba89cee4, type: 3}
+--- !u!114 &8618794615611633941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7655034164865226063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.022499999, z: 0.022499999}
+  interiorSize: {x: 0.037, y: 0.026999999, z: 0.039}
+--- !u!114 &8618794615611633942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7655034164865226063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &8618794615611633943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7655034164865226063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 8090956234280808058}
+  openVisual: {fileID: 1612596704}
+--- !u!114 &8618794615611633944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7655034164865226063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8618794615611633943}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &8629086746974148904
 GameObject:
   m_ObjectHideFlags: 0
@@ -59694,6 +60573,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8006301060901286635, guid: 0a339c2716fca9248b2844bfba89cee4, type: 3}
+--- !u!114 &8710007314345261515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6725832971848877885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.0195, y: 0.0225, z: 0.0175}
+  interiorSize: {x: 0.025000002, y: 0.025, z: 0.029000001}
+--- !u!114 &8710007314345261516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6725832971848877885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &8710007314345261517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6725832971848877885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 261879820651503055}
+  openVisual: {fileID: 1757368971}
+--- !u!114 &8710007314345261518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6725832971848877885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8710007314345261517}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!33 &8726861658625389956
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -60099,6 +61046,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -3040058778021699392, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &8803862265588697421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3594224097967539333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.0185, z: 0.022499999}
+  interiorSize: {x: 0.037, y: 0.019000001, z: 0.039}
+--- !u!114 &8803862265588697422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3594224097967539333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &8803862265588697423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3594224097967539333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 7129211472104424346}
+  openVisual: {fileID: 1638435732}
+--- !u!114 &8803862265588697424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3594224097967539333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8803862265588697423}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &8818734200098220649
 GameObject:
   m_ObjectHideFlags: 0
@@ -60927,6 +61942,74 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -3638994958435691078, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
+--- !u!114 &9110986569096450213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469798567854890058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c05d0f8b304847bd6a67b79956b179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContainerContents
+  interiorCenter: {x: 0.021499999, y: 0.022499999, z: 0.022499999}
+  interiorSize: {x: 0.037, y: 0.026999999, z: 0.039}
+--- !u!114 &9110986569096450214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469798567854890058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99170b366ecab0c41b155a128abd09df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickToOpen
+--- !u!114 &9110986569096450215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469798567854890058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637f97af510219649bf401e25fb5cf4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenVisuals
+  closedVisual: {fileID: 1259159130}
+  openVisual: {fileID: 29073852429272226}
+--- !u!114 &9110986569096450216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469798567854890058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba0f004fdb2d47f46b1b86ee206c56af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Openable
+  isOpen: 0
+  onOpenChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 9110986569096450215}
+        m_TargetAssemblyTypeName: OpenVisuals, Assembly-CSharp
+        m_MethodName: Apply
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!4 &9133551180214440714
 Transform:
   m_ObjectHideFlags: 0
@@ -60979,6 +62062,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6918306402278269198}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &9163079215488673937
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483224828617915043}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 5779197439840542771, guid: fc272ab82633c964287f1ec16f4009fa, type: 3}
 --- !u!4 &9167847865501131749
 Transform:
   m_ObjectHideFlags: 0

@@ -15,7 +15,7 @@ public class Openable : MonoBehaviour
     private void Start()
     {
         // Apply the initial state to all connected effects.
-        onOpenChanged.Invoke(isOpen);
+        ApplyState();
     }
 
     public void SetOpen(bool value)
@@ -33,10 +33,20 @@ public class Openable : MonoBehaviour
         }
 
         isOpen = value;
-        onOpenChanged.Invoke(isOpen);
+        ApplyState();
 
         if (isPlaying)
             SoundMeter.Active?.RecordOpenableChange(value, transform.position);
+    }
+
+    private void ApplyState()
+    {
+        ContainerContents contents = Application.IsPlaying(this) ? GetComponent<ContainerContents>() : null;
+        if (!isOpen && contents != null)
+            contents.Apply(false);
+        onOpenChanged.Invoke(isOpen);
+        if (isOpen && contents != null)
+            contents.Apply(true);
     }
 
     [ContextMenu("Toggle Open")]

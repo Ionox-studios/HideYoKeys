@@ -62,6 +62,7 @@ public class DayReset : MonoBehaviour
     private EventSystem recoveryEventSystem;
     private CanvasGroup gameplayOverlay;
     private DrawerContents[] drawers;
+    private ContainerContents[] containers;
     private ItemOrigin keysOrigin;
 
     private bool IsPointerRecoveryPaused => roomTransitions.IsMovementPaused
@@ -71,6 +72,7 @@ public class DayReset : MonoBehaviour
     {
         gameplayOverlay = GetComponent<CanvasGroup>();
         drawers = FindObjectsByType<DrawerContents>();
+        containers = FindObjectsByType<ContainerContents>(FindObjectsInactive.Include);
         keyStartPoints.RemoveAll(point => point == null);
         foreach (DragAndDropEvents item in FindObjectsByType<DragAndDropEvents>())
         {
@@ -159,6 +161,15 @@ public class DayReset : MonoBehaviour
             return false;
 
         recovery.nextVisibilityCheck = now + RecoveryCheckInterval;
+        foreach (ContainerContents container in containers)
+        {
+            if (container != null && container.IsStoring(recovery.origin.item))
+            {
+                recovery.blockedSince = -1f;
+                return false;
+            }
+        }
+
         // A closed drawer restores its own contents when it opens.
         foreach (DrawerContents drawer in drawers)
         {
@@ -352,6 +363,7 @@ public class DayReset : MonoBehaviour
                 continue;
 
             MoveItem(origin);
+            StoreInClosedContainer(origin);
             Physics.SyncTransforms();
             return;
         }
@@ -361,7 +373,7 @@ public class DayReset : MonoBehaviour
     {
         if (original.TryGetComponent(out DragAndDropEvents oldItem))
         {
-            ReleaseFromDrawers(oldItem);
+            ReleaseFromStorage(oldItem);
             origins.RemoveAll(origin => origin.item == oldItem);
         }
 
@@ -400,22 +412,39 @@ public class DayReset : MonoBehaviour
         {
             if (drawer != null && drawer.gameObject.scene == origin.item.gameObject.scene
                 && drawer.TryStoreReturnedItem(origin.item, origin.position))
-                break;
+                return;
+        }
+
+        StoreInClosedContainer(origin);
+    }
+
+    private void StoreInClosedContainer(ItemOrigin origin)
+    {
+        foreach (ContainerContents container in containers)
+        {
+            if (container != null && container.gameObject.scene == origin.item.gameObject.scene
+                && container.TryStoreReturnedItem(origin.item, origin.position))
+                return;
         }
     }
 
-    private void ReleaseFromDrawers(DragAndDropEvents item)
+    private void ReleaseFromStorage(DragAndDropEvents item)
     {
         foreach (DrawerContents drawer in drawers)
         {
             if (drawer != null)
                 drawer.ReleaseItem(item);
         }
+        foreach (ContainerContents container in containers)
+        {
+            if (container != null)
+                container.ReleaseItem(item);
+        }
     }
 
     private void MoveItem(ItemOrigin origin)
     {
-        ReleaseFromDrawers(origin.item);
+        ReleaseFromStorage(origin.item);
 
         if (origin.body != null)
         {
