@@ -85,8 +85,7 @@ public class OfficeEnding : MonoBehaviour, IPointerClickHandler
 
         if (!officeDoorOpen)
         {
-            if (OpenablePowers.Active?.CanOpen(isDrawer: false) == true)
-                note.Show("This is locked");
+            note.Show("It's locked, I need a key.");
             return;
         }
 

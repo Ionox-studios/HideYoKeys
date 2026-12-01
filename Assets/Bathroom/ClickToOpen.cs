@@ -1,9 +1,12 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(Openable))]
 public class ClickToOpen : MonoBehaviour, IPointerClickHandler
 {
+    internal static event Action<string> NoteRequested;
+
     private Openable openable;
     private OpenVisuals visuals;
 
@@ -19,9 +22,15 @@ public class ClickToOpen : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Left)
+        if (eventData.button != PointerEventData.InputButton.Left)
+            return;
+
+        if (!openable.IsOpen && !openable.HasOpeningPower)
         {
-            openable.Toggle();
+            NoteRequested?.Invoke(OpenablePowers.MissingPowerMessage);
+            return;
         }
+
+        openable.Toggle();
     }
 }

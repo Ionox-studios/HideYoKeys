@@ -62,6 +62,7 @@ public class ItemDescriptionNote : MonoBehaviour
 
     private void OnEnable()
     {
+        ClickToOpen.NoteRequested += Show;
         DragAndDropEvents.NoteRequested += ShowItem;
         ProtectionZone.ItemRejected += Show;
         nightClock.NightStarted += ShowStoryMessage;
@@ -71,6 +72,7 @@ public class ItemDescriptionNote : MonoBehaviour
 
     private void OnDisable()
     {
+        ClickToOpen.NoteRequested -= Show;
         DragAndDropEvents.NoteRequested -= ShowItem;
         ProtectionZone.ItemRejected -= Show;
         nightClock.NightStarted -= ShowStoryMessage;

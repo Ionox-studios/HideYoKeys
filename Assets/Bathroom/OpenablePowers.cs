@@ -2,6 +2,8 @@ using UnityEngine;
 
 public sealed class OpenablePowers : MonoBehaviour
 {
+    internal const string MissingPowerMessage = "I can't open this yet. I'm missing something.";
+
     internal static OpenablePowers Active { get; private set; }
 
     private bool canOpenDoors;
