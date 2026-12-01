@@ -3,6 +3,8 @@ using UnityEngine.Events;
 
 public class Openable : MonoBehaviour
 {
+    private const int PointsForOpening = 10;
+
     //keeps the state of the object, whether it is open or closed called by other stuff
     [SerializeField] private bool isOpen;
 
@@ -10,6 +12,7 @@ public class Openable : MonoBehaviour
     private UnityEvent<bool> onOpenChanged = new UnityEvent<bool>();
 
     public bool IsOpen => isOpen;
+    internal int OpeningScore { get; private set; }
     internal bool HasOpeningPower => OpenablePowers.Active?.CanOpen(TryGetComponent<DrawerContents>(out _)) ?? true;
 
     private void Start()
@@ -18,7 +21,11 @@ public class Openable : MonoBehaviour
         ApplyState();
     }
 
-    public void SetOpen(bool value)
+    public void SetOpen(bool value) => SetOpen(value, byPlayer: false);
+
+    internal void ToggleByPlayer() => SetOpen(!isOpen, byPlayer: true);
+
+    private void SetOpen(bool value, bool byPlayer)
     {
         if (isOpen == value)
             return;
@@ -33,6 +40,7 @@ public class Openable : MonoBehaviour
         }
 
         isOpen = value;
+        OpeningScore = isPlaying && byPlayer && value ? PointsForOpening : 0;
         ApplyState();
 
         if (isPlaying)

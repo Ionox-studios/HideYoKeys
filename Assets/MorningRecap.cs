@@ -68,13 +68,14 @@ public class MorningRecap : MonoBehaviour
 
     private ScoreZone startingRoom;
     private int itemScore;
+    private int openingScore;
     private int roomsSearched;
     private int searchBonus;
     private int messBonus;
     private int keyBonus;
     private int drawerBonus;
     private int paranoiaChange;
-    private int NightScore => itemScore + searchBonus + messBonus + keyBonus + drawerBonus;
+    private int NightScore => itemScore + openingScore + searchBonus + messBonus + keyBonus + drawerBonus;
     private string sleepResult;
     private string searchResult;
     private string keyResult;
@@ -109,6 +110,7 @@ public class MorningRecap : MonoBehaviour
 
         int[] roomScores = new int[searchOrder.Length];
         itemScore = 0;
+        openingScore = SceneScore.GetOpeningScore();
         foreach (ItemScore item in SceneScore.Items)
         {
             if (item == null || !item.isActiveAndEnabled)
@@ -224,6 +226,7 @@ public class MorningRecap : MonoBehaviour
         scoreText.text = $"Number of rooms searched: {roomsSearched} {roomUnit} (+{searchBonus:N0} pts)\n"
             + $"Searched room chaos points: +{messBonus:N0} pts\n"
             + $"Total item chaos: {itemScore:+#,0;-#,0;+0} pts\n"
+            + $"Opened objects: +{openingScore:N0} pts\n"
             + $"Hidden key bonus: +{keyBonus:N0} pts";
         if (drawerBonus > 0)
             scoreText.text += $"\nDrawer bonus: +{drawerBonus:N0} pts";

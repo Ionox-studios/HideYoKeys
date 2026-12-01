@@ -5,16 +5,18 @@ using UnityEngine;
 internal static class SceneScore
 {
     public static IReadOnlyList<ItemScore> Items { get; private set; } = Array.Empty<ItemScore>();
+    private static Openable[] openables = Array.Empty<Openable>();
 
-    public static void RefreshItems()
+    public static void Refresh()
     {
         Items = UnityEngine.Object.FindObjectsByType<ItemScore>(FindObjectsInactive.Include);
+        openables = UnityEngine.Object.FindObjectsByType<Openable>(FindObjectsInactive.Include);
     }
 
     public static void BeginDay()
     {
         Physics.SyncTransforms();
-        RefreshItems();
+        Refresh();
         HashSet<DragAndDropEvents> storedItems = CollectStoredItems();
         foreach (ItemScore item in Items)
         {
@@ -39,13 +41,25 @@ internal static class SceneScore
 
     public static int GetTotal()
     {
-        int total = 0;
+        int total = GetOpeningScore();
         foreach (ItemScore item in Items)
         {
             if (item != null && item.isActiveAndEnabled)
             {
                 total += item.totalScore;
             }
+        }
+
+        return total;
+    }
+
+    internal static int GetOpeningScore()
+    {
+        int total = 0;
+        foreach (Openable openable in openables)
+        {
+            if (openable != null)
+                total += openable.OpeningScore;
         }
 
         return total;

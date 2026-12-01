@@ -16,7 +16,7 @@ public class MetaScore : MonoBehaviour
 
     private void Start()
     {
-        SceneScore.RefreshItems();
+        SceneScore.Refresh();
     }
 
     private void LateUpdate()

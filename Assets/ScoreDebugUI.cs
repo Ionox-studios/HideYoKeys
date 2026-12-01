@@ -9,7 +9,7 @@ public class ScoreDebugUI : MonoBehaviour
 
     private void Start()
     {
-        SceneScore.RefreshItems();
+        SceneScore.Refresh();
     }
 
     private void OnGUI()
@@ -23,7 +23,7 @@ public class ScoreDebugUI : MonoBehaviour
 
         if (GUILayout.Button("Refresh item list"))
         {
-            SceneScore.RefreshItems();
+            SceneScore.Refresh();
         }
 
         GUILayout.Space(10f);

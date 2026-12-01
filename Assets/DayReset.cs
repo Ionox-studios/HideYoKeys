@@ -327,6 +327,12 @@ public class DayReset : MonoBehaviour
 
     public void ReturnMovedItems()
     {
+        foreach (Openable openable in FindObjectsByType<Openable>(FindObjectsInactive.Include))
+        {
+            if (openable.gameObject.scene == gameObject.scene)
+                openable.SetOpen(false);
+        }
+
         float fraction = Mathf.Clamp(returnPercentage, 0f, 100f) / 100f;
         if (fraction <= 0f)
             return;

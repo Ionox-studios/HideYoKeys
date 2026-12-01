@@ -349,7 +349,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
         if (officeEnding != null && officeEnding.isActiveAndEnabled && officeEnding.TryShowFinalNightEnding())
             return;
 
-        SceneScore.RefreshItems();
+        SceneScore.Refresh();
         GameScore += morningRecap.Record(Day, nightClock.WokeFromSound);
         if (paranoiaScoreDisplay != null)
             paranoiaScoreDisplay.ShowScore(GameScore);

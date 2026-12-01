@@ -31,6 +31,6 @@ public class ClickToOpen : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        openable.Toggle();
+        openable.ToggleByPlayer();
     }
 }
