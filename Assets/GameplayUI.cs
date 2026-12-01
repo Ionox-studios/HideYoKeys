@@ -31,6 +31,7 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
         + "I SEARCHED THE BEDROOM. WOW, THIS IS CRAZY MESSY. I SEARCHED THE OFFICE. WOW, THIS IS CRAZY MESSY.";
 
     [SerializeField] private NightClock nightClock;
+    [SerializeField] private ParanoiaScoreDisplay paranoiaScoreDisplay;
     [Tooltip("Defaults to the TextMeshPro UI label under this panel.")]
     [SerializeField] private TMP_Text overlayText;
     [SerializeField] private IntroSequence intro;
@@ -70,6 +71,8 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
         dayReset = GetComponent<DayReset>();
         morningRecap = GetComponent<MorningRecap>();
         officeEnding = GetComponent<OfficeEnding>();
+        if (paranoiaScoreDisplay != null)
+            paranoiaScoreDisplay.ShowScore(GameScore);
         HideOverlay();
     }
 
@@ -348,6 +351,8 @@ public class GameplayUI : MonoBehaviour, IPointerDownHandler, IPointerClickHandl
 
         SceneScore.RefreshItems();
         GameScore += morningRecap.Record(Day, nightClock.WokeFromSound);
+        if (paranoiaScoreDisplay != null)
+            paranoiaScoreDisplay.ShowScore(GameScore);
         phase = DayPhase.Morning;
         ShowMorningRecap();
     }

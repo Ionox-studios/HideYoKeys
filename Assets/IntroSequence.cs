@@ -9,18 +9,10 @@ public class IntroSequence : MonoBehaviour
     internal const float HerStoryMaxFontSize = 56f;
     internal const float HisStoryMaxFontSize = 34f;
 
-    private const float FadeSeconds = 1.2f;
-    private const float CharactersPerSecond = 105f;
+    private const float MinimumStorySeconds = 1.2f;
+    private const float CharactersPerSecond = 42.5f;
     private const float BlackoutFadeSeconds = 0.45f;
     private const float BlackoutHoldSeconds = 0.35f;
-
-    private const string Objective = "OBJECTIVES\n"
-        + "Find his keys, and then hide them away to stop him from leaving. Mess up his house until he knows he's not alone. And then he won't leave me! ...Right?\n\n"
-        + "NOTES\n"
-        + "1) Move his keys far from its original location to make it hard for him to find. Get creative! Stuff it in a microwave or something.\n\n"
-        + "2) If his [PARANOIA] drops to zero, he will move out and leave me behind. Don't want that!\n\n"
-        + "3) There are [SPECIAL CLUES] hidden that will unlock or empower certain abilities.\n\n"
-        + "4) He will wake up if I make too much [SOUND], and I will have to hide for the rest of the night. I don't want to spook him while he's awake!";
 
     private static readonly string[] HerPages =
     {
@@ -29,7 +21,7 @@ public class IntroSequence : MonoBehaviour
             + "Then I learned that you live here.\n\n"
             + "My voice and touch couldn't reach you. It feels lonely.\n\n"
             + "At first I could only move your house keys, but now I could move a little more.",
-        "Please pay attention to me.  Don't leave me.\n\n...\n\nI'll miss you."
+        "Please pay attention to me.\n\nDon't leave me.\n\n...\n\nI'll miss you."
     };
 
     private static readonly string[] HisPages =
@@ -47,14 +39,16 @@ public class IntroSequence : MonoBehaviour
 
     [SerializeField] private Font herFont;
     [SerializeField] private Font hisFont;
+    [SerializeField] private Sprite tutorialArtwork;
 
-    private enum Screen { Story, Blackout, Objective }
+    private enum Screen { Story, Blackout, Tutorial }
 
     private GameObject background;
     private CanvasGroup content;
     private TMP_Text herText;
     private TMP_Text hisText;
-    private TMP_Text objectiveText;
+    private Image tutorialImage;
+    private TMP_Text tutorialPrompt;
     private TMP_Text prompt;
     private TMP_FontAsset herFace;
     private TMP_FontAsset hisFace;
@@ -64,6 +58,8 @@ public class IntroSequence : MonoBehaviour
     private int page;
     private bool storyRevealed;
     private float screenStartedAt;
+    private float storyDuration;
+    private float herRevealProgress;
 
     public void Play(TMP_FontAsset fallback)
     {
@@ -79,17 +75,26 @@ public class IntroSequence : MonoBehaviour
 
             herText = CreateLabel("Her story", body, new(0.06f, 0.16f), new(0.49f, 0.84f),
                 herFace != null ? herFace : fallback, HerBlue, HerStoryMaxFontSize, TextAlignmentOptions.TopLeft);
+            herText.OnPreRenderText += ApplyHerLineFade;
             hisText = CreateLabel("His story", body, new(0.53f, 0.2f), new(0.9f, 0.84f),
                 hisFace != null ? hisFace : fallback, HisRed, HisStoryMaxFontSize, TextAlignmentOptions.TopLeft);
-            objectiveText = CreateLabel("Objective", body, new(0.1f, 0.18f), new(0.9f, 0.9f),
-                herText.font, HerBlue, 46f, TextAlignmentOptions.Left);
+            RectTransform tutorial = CreateRegion("Tutorial artwork", body, new(0f, 0.09f), Vector2.one);
+            tutorialImage = tutorial.gameObject.AddComponent<Image>();
+            tutorialImage.sprite = tutorialArtwork;
+            tutorialImage.preserveAspect = true;
+            tutorialImage.raycastTarget = false;
+            tutorialPrompt = CreateLabel("Tutorial continue prompt", body, new(0.1f, 0.01f), new(0.9f, 0.08f),
+                fallback, Color.white, 18f, TextAlignmentOptions.Center);
+            tutorialPrompt.text = "Click to continue";
             prompt = CreateLabel("Continue prompt", body, new(0.1f, 0.06f), new(0.9f, 0.14f),
                 fallback, new Color32(176, 176, 176, 255), 18f, TextAlignmentOptions.Center);
         }
 
         background.SetActive(true);
         prompt.font = fallback;
-        objectiveText.gameObject.SetActive(false);
+        prompt.gameObject.SetActive(true);
+        tutorialImage.gameObject.SetActive(false);
+        tutorialPrompt.gameObject.SetActive(false);
         herText.gameObject.SetActive(true);
         hisText.gameObject.SetActive(true);
         ShowStory(0);
@@ -109,7 +114,7 @@ public class IntroSequence : MonoBehaviour
                 screen = Screen.Blackout;
                 screenStartedAt = Time.unscaledTime;
                 break;
-            case Screen.Objective:
+            case Screen.Tutorial:
                 return true;
         }
 
@@ -130,16 +135,21 @@ public class IntroSequence : MonoBehaviour
         float elapsed = Time.unscaledTime - screenStartedAt;
         if (screen == Screen.Story && !storyRevealed)
         {
-            herText.alpha = Mathf.SmoothStep(0f, 1f, elapsed / FadeSeconds);
-            hisText.maxVisibleCharacters = Mathf.FloorToInt(elapsed * CharactersPerSecond);
-            if (elapsed >= FadeSeconds && hisText.maxVisibleCharacters >= HisPages[page].Length)
+            if (elapsed >= storyDuration)
+            {
                 RevealStory();
+            }
+            else
+            {
+                SetHerRevealProgress(elapsed / storyDuration);
+                hisText.maxVisibleCharacters = Mathf.FloorToInt(elapsed * CharactersPerSecond);
+            }
         }
         else if (screen == Screen.Blackout)
         {
             content.alpha = 1f - Mathf.SmoothStep(0f, 1f, elapsed / BlackoutFadeSeconds);
             if (elapsed >= BlackoutFadeSeconds + BlackoutHoldSeconds)
-                ShowObjective();
+                ShowTutorial();
         }
     }
 
@@ -149,9 +159,11 @@ public class IntroSequence : MonoBehaviour
         screenStartedAt = Time.unscaledTime;
         page = index;
         storyRevealed = false;
+        storyDuration = Mathf.Max(MinimumStorySeconds, HisPages[index].Length / CharactersPerSecond);
         content.alpha = 1f;
-        herText.alpha = 0f;
+        herRevealProgress = 0f;
         herText.text = HerPages[index];
+        herText.ForceMeshUpdate();
         hisText.maxVisibleCharacters = 0;
         hisText.text = HisPages[index];
         prompt.text = "Click to reveal";
@@ -160,20 +172,42 @@ public class IntroSequence : MonoBehaviour
     private void RevealStory()
     {
         storyRevealed = true;
-        herText.alpha = 1f;
+        SetHerRevealProgress(1f);
         hisText.maxVisibleCharacters = int.MaxValue;
         prompt.text = "Click to continue";
     }
 
-    private void ShowObjective()
+    private void SetHerRevealProgress(float progress)
     {
-        screen = Screen.Objective;
+        herRevealProgress = progress;
+        ApplyHerLineFade(herText.textInfo);
+        herText.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
+    }
+
+    private void ApplyHerLineFade(TMP_TextInfo textInfo)
+    {
+        float lineProgress = herRevealProgress * textInfo.lineCount;
+        for (int i = 0; i < textInfo.characterCount; i++)
+        {
+            TMP_CharacterInfo character = textInfo.characterInfo[i];
+            if (!character.isVisible)
+                continue;
+
+            byte alpha = (byte)Mathf.RoundToInt(Mathf.SmoothStep(0f, 255f, lineProgress - character.lineNumber));
+            Color32[] colors = textInfo.meshInfo[character.materialReferenceIndex].colors32;
+            for (int vertex = character.vertexIndex; vertex < character.vertexIndex + 4; vertex++)
+                colors[vertex].a = alpha;
+        }
+    }
+
+    private void ShowTutorial()
+    {
+        screen = Screen.Tutorial;
         herText.gameObject.SetActive(false);
         hisText.gameObject.SetActive(false);
-        objectiveText.text = Objective;
-        objectiveText.gameObject.SetActive(true);
-        prompt.font = objectiveText.font;
-        prompt.text = "Click to start";
+        prompt.gameObject.SetActive(false);
+        tutorialImage.gameObject.SetActive(true);
+        tutorialPrompt.gameObject.SetActive(true);
         content.alpha = 1f;
     }
 
